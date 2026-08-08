@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ *
+ * ÉPHÉMÈRE — jetons de design
+ * Nuit chaude + braise. Volontairement distinct du site TR Pompage.
+ * ------------------------------------------------------------------ */
+@theme {
+  --color-void: #08070a;
+  --color-void-2: #0e0c12;
+  --color-surface: #16141d;
+  --color-surface-2: #201d29;
+  --color-line: #2b2634;
+  --color-bone: #f4efeb;
+  --color-muted: #9c94a8;
+  --color-faint: #6a6377;
+
+  --color-ember: #ff3d6e;
+  --color-ember-2: #ff8a3d;
+  --color-plum: #a855f7;
+  --color-gold: #e9c98d;
+  --color-live: #3ce08c;
+
+  --font-display: var(--font-display), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, 'SF Mono', monospace;
+
+  --radius-tile: 1.375rem;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01', 'cv05';
+    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--color-ember);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* Les rails horizontaux se font a la main, sans barre visible. */
+  .no-bar {
+    scrollbar-width: none;
+  }
+  .no-bar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer components {
+  /* Etiquette technique : mono, capitales, interlettrage large. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .ember-text {
+    background: linear-gradient(104deg, var(--color-ember) 8%, var(--color-ember-2) 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .ember-bg {
+    background: linear-gradient(104deg, var(--color-ember) 0%, var(--color-ember-2) 100%);
+  }
+
+  /* Panneau translucide pose sur le media (barre du haut, nav du bas). */
+  .glass {
+    background: color-mix(in oklab, var(--color-void) 72%, transparent);
+    backdrop-filter: blur(20px) saturate(1.6);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  }
+
+  .hairline {
+    border: 1px solid color-mix(in oklab, var(--color-bone) 9%, transparent);
+  }
+
+  /* Curseur de montant : piste invisible, pouce en braise.
+     Le <input type="range"> reste natif — clavier et lecteurs d'ecran gratuits. */
+  .range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: grab;
+  }
+  .range:active {
+    cursor: grabbing;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+  }
+  .range::-moz-range-track {
+    height: 100%;
+    background: transparent;
+  }
+  .range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 3px;
+    height: 56px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--color-ember), var(--color-ember-2));
+    box-shadow: 0 0 10px 0 color-mix(in oklab, var(--color-ember) 55%, transparent);
+  }
+  .range::-moz-range-thumb {
+    width: 3px;
+    height: 56px;
+    border: 0;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--color-ember), var(--color-ember-2));
+    box-shadow: 0 0 10px 0 color-mix(in oklab, var(--color-ember) 55%, transparent);
+  }
+
+  /* Halo de braise derriere les elements premium. */
+  .ember-glow {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--color-ember) 34%, transparent),
+      0 14px 44px -14px color-mix(in oklab, var(--color-ember) 55%, transparent);
+  }
+}
+
+@layer utilities {
+  /* Encoche et barre de gestes.
+     A n'utiliser QUE sur un element sans `pt-*`/`pb-*` concurrent : ces classes
+     ecrasent le padding Tailwind au lieu de s'y ajouter. Partout ailleurs,
+     ecrire la marge de securite dans la valeur : pt-[calc(0.75rem+env(...))]. */
+  .safe-b {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+  .safe-t {
+    padding-top: max(env(safe-area-inset-top), 0px);
+  }
+
+  .stack {
+    display: grid;
+  }
+  .stack > * {
+    grid-area: 1 / 1;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Animations
+ * ------------------------------------------------------------------ */
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.14) translate3d(2%, -3%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-live) 55%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(220%);
+  }
+}
+
+.anim-breathe {
+  animation: breathe 14s var(--ease-out-quint) infinite;
+}
+.anim-rise {
+  animation: rise 0.6s var(--ease-out-quint) both;
+}
+.anim-pop {
+  animation: pop 0.32s var(--ease-out-quint) both;
+}
+.anim-live {
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+.anim-sweep {
+  animation: sweep 2.6s ease-in-out infinite;
+}
+
+/* Accessibilite : plus aucune animation decorative, transitions ramenees a l'instantane. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

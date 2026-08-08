@@ -1,0 +1,92 @@
+/**
+ * Modele de donnees du prototype.
+ *
+ * Chaque type correspond a une future table Supabase — les noms de champs sont
+ * deja en snake_case-compatible pour limiter le travail de bascule :
+ *   Creator -> profiles | Drop -> drops | Thread/Message -> threads/messages
+ *   Subscription -> subscriptions | Unlock -> unlocks
+ */
+
+export type Persona = 'visitor' | 'subscriber' | 'creator'
+
+export type MediaKind = 'photo' | 'video'
+
+/** Visibilite d'un drop. `ppv` = pay-per-view, deblocable a l'unite. */
+export type Access = 'public' | 'subscribers' | 'ppv'
+
+export interface Creator {
+  id: string
+  handle: string
+  displayName: string
+  bio: string
+  seed: string
+  subscribers: number
+  online: boolean
+  /** Duree de vie par defaut appliquee aux nouveaux drops, en heures. */
+  defaultLifespanHours: number
+}
+
+export interface Drop {
+  id: string
+  kind: MediaKind
+  /** Duree du media video, en secondes. Ignore pour les photos. */
+  durationSec?: number
+  caption: string
+  /** Graine du generateur visuel — deterministe, aucun fichier binaire. */
+  seed: string
+  /**
+   * Image reelle capturee au studio (data-URL, jamais persistee).
+   * En production ce champ devient l'URL signee du bucket Supabase.
+   */
+  previewSrc?: string
+  access: Access
+  /** Prix de deblocage a l'unite, en centimes. Uniquement si access === 'ppv'. */
+  priceCents?: number
+  /** Age du drop au demarrage de la session, en minutes. */
+  ageMinutes: number
+  /** Duree de vie, en heures. Passe ce delai le drop est purge. */
+  lifespanHours: number
+  views: number
+  reactions: number
+  /** Nombre de photos si le drop est une serie. */
+  pieces?: number
+}
+
+export interface Message {
+  id: string
+  from: 'me' | 'them'
+  /** Message texte, ou legende accompagnant un media. */
+  body?: string
+  /** Media ephemere joint : detruit apres la premiere lecture. */
+  media?: { kind: MediaKind; seed: string; durationSec?: number; opened: boolean }
+  ageMinutes: number
+  read: boolean
+}
+
+export interface Thread {
+  id: string
+  handle: string
+  displayName: string
+  seed: string
+  online: boolean
+  messages: Message[]
+  /** Pourboire cumule envoye par ce contact, en centimes. */
+  tippedCents: number
+}
+
+export interface Subscription {
+  active: boolean
+  /** Montant mensuel choisi librement par l'abonne, en centimes. */
+  amountCents: number
+  /** Age de l'abonnement au demarrage de la session, en jours. */
+  sinceDays: number
+}
+
+/** Point de la courbe de revenus du studio. */
+export interface RevenuePoint {
+  /** Libelle court de l'axe (jour). */
+  label: string
+  subsCents: number
+  tipsCents: number
+  ppvCents: number
+}
