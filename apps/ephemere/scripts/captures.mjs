@@ -7,7 +7,10 @@ const BASE = `http://127.0.0.1:${process.env.PORT ?? 3000}`
 const OUT = process.env.OUT ?? new URL('../captures', import.meta.url).pathname
 mkdirSync(OUT, { recursive: true })
 
-const base = { gatePassed: true, amountCents: 1000, payMethod: 'apple', unlocked: [], seen: [], reacted: [] }
+const base = {
+  gatePassed: true, amountCents: 1000, payMethod: 'apple', unlocked: [], seen: [], reacted: [],
+  vote: null, notifications: { drops: true, messages: true, requests: true, streak: true }, discreet: false,
+}
 const STATE = {
   newcomer: { ...base, persona: 'visitor', access: 'none', pseudo: '' },
   pending: { ...base, persona: 'visitor', access: 'pending', pseudo: 'thomas_69' },
@@ -30,7 +33,7 @@ page.on('console', (m) => m.type() === 'error' && errors.push(`[console] ${m.tex
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`))
 
 const seed = (state) =>
-  page.addInitScript((s) => window.localStorage.setItem('ephemere.v2', JSON.stringify(s)), state)
+  page.addInitScript((s) => window.localStorage.setItem('ephemere.v3', JSON.stringify(s)), state)
 
 async function shot(name, { path = '/', wait = 900 } = {}) {
   await page.goto(BASE + path, { waitUntil: 'networkidle' })
@@ -76,17 +79,20 @@ await shot('11-profil', { path: '/profil' })
 await seed(STATE.creator)
 await shot('12-feed-createur')
 await shot('13-demandes', { path: '/demandes' })
-await shot('14-studio', { path: '/studio' })
-await shot('15-revenus', { path: '/studio/stats' })
+await shot('14-inviter', { path: '/inviter' })
+await shot('15-studio', { path: '/studio' })
+await shot('16-file', { path: '/studio/file' })
+await shot('17-revenus', { path: '/studio/stats' })
+await shot('18-compte-createur', { path: '/profil' })
 
 // 16. Desktop
 const wide = await browser.newContext({ viewport: { width: 1440, height: 950 }, deviceScaleFactor: 1.5, locale: 'fr-FR' })
 const wp = await wide.newPage()
-await wp.addInitScript((s) => window.localStorage.setItem('ephemere.v2', JSON.stringify(s)), STATE.subscriber)
+await wp.addInitScript((s) => window.localStorage.setItem('ephemere.v3', JSON.stringify(s)), STATE.subscriber)
 await wp.goto(BASE, { waitUntil: 'networkidle' })
 await wp.waitForTimeout(1200)
-await wp.screenshot({ path: `${OUT}/16-desktop.png` })
-console.log('→ 16-desktop')
+await wp.screenshot({ path: `${OUT}/19-desktop.png` })
+console.log('→ 19-desktop')
 
 await browser.close()
 

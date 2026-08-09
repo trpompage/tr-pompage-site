@@ -15,7 +15,9 @@ import RequestsInbox from '@/app/demandes/page'
 import JoinPage from '@/app/rejoindre/page'
 import MessagesPage from '@/app/messages/page'
 import ProfilePage from '@/app/profil/page'
+import InvitePage from '@/app/inviter/page'
 import StudioPage from '@/app/studio/page'
+import QueuePage from '@/app/studio/file/page'
 import StatsPage from '@/app/studio/stats/page'
 import NotFound from '@/app/not-found'
 
@@ -31,7 +33,9 @@ const ROUTES: Record<string, React.ComponentType> = {
   '/rejoindre': JoinPage,
   '/messages': MessagesPage,
   '/profil': ProfilePage,
+  '/inviter': InvitePage,
   '/studio': StudioPage,
+  '/studio/file': QueuePage,
   '/studio/stats': StatsPage,
 }
 

@@ -1,4 +1,13 @@
-import type { AccessRequest, Creator, Drop, PayMethod, RevenuePoint, Thread } from './types'
+import type {
+  AccessRequest,
+  Channel,
+  Creator,
+  Drop,
+  PayMethod,
+  Poll,
+  RevenuePoint,
+  Thread,
+} from './types'
 
 /**
  * Jeu de demonstration. Aucune donnee reelle, aucun media binaire.
@@ -260,3 +269,60 @@ export const REQUESTS: AccessRequest[] = [
 
 /** Serie en cours de l'abonne : jours consecutifs avec au moins un drop ouvert. */
 export const STREAK_DAYS = 12
+
+/** Base du lien d'invitation. En production : le domaine reel du service. */
+export const APP_ORIGIN = 'https://ephemere.app'
+export const INVITE_HANDLE = 'lune'
+
+/**
+ * Canaux d'acquisition.
+ * Chacun ajoute son propre suffixe au lien, c'est ce qui permet de savoir
+ * lequel amene des abonnes et lequel amene juste des curieux.
+ */
+export const CHANNELS: Channel[] = [
+  { id: 'snapchat', label: 'Snapchat', tag: 'snap', clicks: 1840, requests: 412, subscribers: 268 },
+  { id: 'story', label: 'Story épinglée', tag: 'story', clicks: 960, requests: 173, subscribers: 96 },
+  { id: 'insta', label: 'Instagram', tag: 'ig', clicks: 604, requests: 88, subscribers: 31 },
+  { id: 'direct', label: 'Lien direct', tag: 'dm', clicks: 212, requests: 141, subscribers: 118 },
+]
+
+/** Sondage en cours. Deux options, une question fermee : on repond au pouce. */
+export const POLL: Poll = {
+  id: 'p_1',
+  question: 'Le drop de demain, plutôt…',
+  options: [
+    { id: 'o1', label: 'Série photo au studio', votes: 412 },
+    { id: 'o2', label: 'Vidéo format long', votes: 337 },
+    { id: 'o3', label: 'Réponses à vos messages', votes: 154 },
+  ],
+  endsInMinutes: 380,
+}
+
+/** Drops deja programmes, en attente de sortie (ages negatifs). */
+export const SCHEDULED: Drop[] = [
+  {
+    id: 's_1',
+    kind: 'photo',
+    caption: 'Série du matin — 8 clichés',
+    seed: 'sched-matin-31',
+    access: 'subscribers',
+    pieces: 8,
+    ageMinutes: -540,
+    lifespanHours: 24,
+    views: 0,
+    reactions: 0,
+  },
+  {
+    id: 's_2',
+    kind: 'video',
+    durationSec: 95,
+    caption: 'Format long — déblocage à l’unité',
+    seed: 'sched-longform-72',
+    access: 'ppv',
+    priceCents: 900,
+    ageMinutes: -1500,
+    lifespanHours: 24,
+    views: 0,
+    reactions: 0,
+  },
+]

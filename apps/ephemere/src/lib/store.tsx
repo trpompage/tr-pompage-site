@@ -10,9 +10,19 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { CREATOR, DROPS, MIN_CENTS, REQUESTS, STREAK_DAYS, THREADS } from './mock'
+import { CREATOR, DROPS, MIN_CENTS, POLL, REQUESTS, SCHEDULED, STREAK_DAYS, THREADS } from './mock'
 import { HOUR, MINUTE, clamp } from './format'
-import type { AccessRequest, AccessState, Drop, MediaKind, Message, Persona, Thread } from './types'
+import type {
+  AccessRequest,
+  AccessState,
+  Drop,
+  MediaKind,
+  Message,
+  NotificationPrefs,
+  Persona,
+  Poll,
+  Thread,
+} from './types'
 
 /**
  * Etat client du prototype.
@@ -52,9 +62,14 @@ interface Persisted {
   unlocked: string[]
   seen: string[]
   reacted: string[]
+  /** Option de sondage choisie, ou null si la personne n'a pas encore voté. */
+  vote: string | null
+  notifications: NotificationPrefs
+  /** Mode discret : nom et icône neutres, aperçu des notifications masqué. */
+  discreet: boolean
 }
 
-const STORAGE_KEY = 'ephemere.v2'
+const STORAGE_KEY = 'ephemere.v3'
 
 const DEFAULTS: Persisted = {
   gatePassed: false,
@@ -66,17 +81,31 @@ const DEFAULTS: Persisted = {
   unlocked: [],
   seen: [],
   reacted: [],
+  vote: null,
+  notifications: { drops: true, messages: true, requests: true, streak: true },
+  discreet: false,
 }
+
+/** Identite de repli affichee quand le mode discret est actif. */
+export const DISCREET_IDENTITY = { name: 'Agenda', icon: '📅' }
 
 interface StoreValue extends Persisted {
   ready: boolean
   now: number
   creator: typeof CREATOR
   drops: LiveDrop[]
+  /** Drops programmes, pas encore sortis. Visibles du seul createur. */
+  scheduled: LiveDrop[]
   threads: LiveThread[]
   requests: AccessRequest[]
+  poll: Poll
   /** Jours consecutifs avec au moins un drop ouvert. */
   streak: number
+  /**
+   * Vrai quand la serie va se rompre : rien d'ouvert aujourd'hui et le dernier
+   * drop encore en ligne part dans moins de six heures.
+   */
+  streakAtRisk: boolean
   /** Vrai des que l'horloge de demo a ete avancee manuellement. */
   timeShifted: boolean
 
@@ -100,7 +129,13 @@ interface StoreValue extends Persisted {
     priceCents?: number
     lifespanHours: number
     previewSrc?: string
+    /** Sortie differee, en minutes. 0 = tout de suite. */
+    delayMinutes?: number
   }) => string
+  cancelScheduled: (dropId: string) => void
+  castVote: (optionId: string) => void
+  setNotification: (key: keyof NotificationPrefs, on: boolean) => void
+  setDiscreet: (on: boolean) => void
   sendMessage: (threadId: string, body: string) => void
   openThreadMedia: (threadId: string, messageId: string) => void
   fastForward: (ms: number) => void
@@ -149,6 +184,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [ready, state])
 
+  // Mode discret : l'onglet et l'icone changent de nom, pour qu'un coup d'oeil
+  // par-dessus l'epaule ne trahisse rien.
+  useEffect(() => {
+    if (!ready) return
+    const title = state.discreet ? DISCREET_IDENTITY.name : 'ÉPHÉMÈRE'
+    document.title = title
+
+    const emoji = state.discreet ? DISCREET_IDENTITY.icon : '🌒'
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text y="26" font-size="26">${emoji}</text></svg>`
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+    if (!link) {
+      link = document.createElement('link')
+      link.rel = 'icon'
+      document.head.appendChild(link)
+    }
+    link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`
+  }, [ready, state.discreet])
+
   // Battement de seconde : alimente tous les comptes a rebours.
   useEffect(() => {
     if (!ready) return
@@ -158,10 +211,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clockNow = now + offset
 
-  const drops = useMemo<LiveDrop[]>(() => {
+  const allDrops = useMemo<LiveDrop[]>(() => {
     if (!ready) return []
     const base = anchor.current
-    return [...extraDrops, ...DROPS]
+    return [...extraDrops, ...DROPS, ...SCHEDULED]
       .map((d) => {
         const publishedAt = base - d.ageMinutes * MINUTE
         const expiresAt = publishedAt + d.lifespanHours * HOUR
@@ -174,9 +227,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           freshness: clamp(remaining / (d.lifespanHours * HOUR), 0, 1),
         }
       })
-      .filter((d) => d.remaining > 0)
       .sort((a, b) => b.publishedAt - a.publishedAt)
   }, [ready, extraDrops, clockNow])
+
+  /** En ligne : deja sorti et pas encore purge. */
+  const drops = useMemo(
+    () => allDrops.filter((d) => d.publishedAt <= clockNow && d.remaining > 0),
+    [allDrops, clockNow],
+  )
+
+  /** Programmes : date de sortie encore devant nous, du plus proche au plus lointain. */
+  const scheduled = useMemo(
+    () => allDrops.filter((d) => d.publishedAt > clockNow).sort((a, b) => a.publishedAt - b.publishedAt),
+    [allDrops, clockNow],
+  )
 
   const threads = useMemo<LiveThread[]>(() => {
     // `ready` est indispensable ici : anchor est une ref, elle ne declenche pas
@@ -207,9 +271,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       now: clockNow,
       creator: CREATOR,
       drops,
+      scheduled,
       threads,
       requests,
+      poll: {
+        ...POLL,
+        // Le vote de la session est ajoute au decompte affiche.
+        options: POLL.options.map((o) => ({ ...o, votes: o.votes + (state.vote === o.id ? 1 : 0) })),
+      },
       streak: STREAK_DAYS,
+      // La serie se compte par jour calendaire : elle est en danger des lors que
+      // rien n'a ete ouvert aujourd'hui, et l'echeance est minuit — pas la
+      // disparition d'un drop en particulier.
+      streakAtRisk: state.persona === 'subscriber' && state.seen.length === 0,
       timeShifted: offset > 0,
       canView,
 
@@ -261,7 +335,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             previewSrc: input.previewSrc,
             access: input.access,
             priceCents: input.priceCents,
-            ageMinutes: 0,
+            // Age negatif = sortie dans le futur (voir le type Drop).
+            ageMinutes: -(input.delayMinutes ?? 0),
             lifespanHours: input.lifespanHours,
             views: 0,
             reactions: 0,
@@ -270,6 +345,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ])
         return id
       },
+
+      cancelScheduled: (dropId) => setExtraDrops((list) => list.filter((d) => d.id !== dropId)),
+
+      castVote: (optionId) => patch({ vote: optionId }),
+
+      setNotification: (key, on) =>
+        setState((s) => ({ ...s, notifications: { ...s.notifications, [key]: on } })),
+
+      setDiscreet: (discreet) => patch({ discreet }),
 
       sendMessage: (threadId, body) =>
         setThreadState((list) =>
@@ -312,7 +396,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setNow(anchor.current)
       },
     }),
-    [state, ready, clockNow, drops, threads, requests, offset, canView, patch],
+    [state, ready, clockNow, drops, scheduled, threads, requests, offset, canView, patch],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

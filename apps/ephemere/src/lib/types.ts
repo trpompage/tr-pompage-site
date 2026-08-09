@@ -42,7 +42,10 @@ export interface Drop {
   access: Access
   /** Prix de deblocage a l'unite, en centimes. Uniquement si access === 'ppv'. */
   priceCents?: number
-  /** Age du drop au demarrage de la session, en minutes. */
+  /**
+   * Age du drop au demarrage de la session, en minutes.
+   * Negatif = drop programme : il sortira dans |ageMinutes| minutes.
+   */
   ageMinutes: number
   /** Duree de vie, en heures. Passe ce delai le drop est purge. */
   lifespanHours: number
@@ -113,6 +116,40 @@ export interface Subscription {
   amountCents: number
   /** Age de l'abonnement au demarrage de la session, en jours. */
   sinceDays: number
+}
+
+/** Canal d'acquisition : d'ou viennent les gens, et combien vont au bout. */
+export interface Channel {
+  id: string
+  label: string
+  /** Suffixe ajoute au lien d'invitation pour tracer la provenance. */
+  tag: string
+  clicks: number
+  requests: number
+  subscribers: number
+}
+
+export interface PollOption {
+  id: string
+  label: string
+  votes: number
+}
+
+/** Sondage pose aux abonnes — sert a decider quoi produire. */
+export interface Poll {
+  id: string
+  question: string
+  options: PollOption[]
+  /** Duree restante au demarrage de la session, en minutes. */
+  endsInMinutes: number
+}
+
+/** Notifications que l'abonne peut couper une par une. */
+export interface NotificationPrefs {
+  drops: boolean
+  messages: boolean
+  requests: boolean
+  streak: boolean
 }
 
 /** Point de la courbe de revenus du studio. */

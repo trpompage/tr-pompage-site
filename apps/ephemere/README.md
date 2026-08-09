@@ -78,8 +78,31 @@ moyen le plus simple d'écarter un compte douteux avant qu'il n'entre.
 | `/rejoindre` | Montant libre (4 pastilles + saisie) et moyen de paiement, sur un seul écran |
 | `/messages`, `/messages/[id]` | Liste avec carré d'état, médias à lecture unique (8 s puis destruction) |
 | `/profil` | Statut d'abonnement, versements créateur, signalement, mentions légales |
-| `/studio` | Viseur : caméra réelle si autorisée, légende, visibilité, durée de vie |
+| `/inviter` | Lien par canal + QR, et ce que chaque canal rapporte réellement |
+| `/studio` | Viseur : caméra réelle si autorisée, légende, visibilité, durée de vie, heure de sortie |
+| `/studio/file` | Drops programmés, pas encore sortis |
 | `/studio/stats` | Revenus 14 j (abonnements / pourboires / à l'unité), indicateurs, drops en ligne |
+
+## Acquisition et fidélisation
+
+- **Lien d'invitation + QR** (`/inviter`) — un suffixe par canal (`?de=snap`), et un
+  entonnoir clics → demandes → abonnés pour chacun. Le taux affiché est celui qui
+  compte : clics convertis en **abonnements**, pas en demandes.
+  Le QR est encodé à la main dans `lib/qr.ts` : mode octet, correction M, versions 1 à 6.
+  Pas de bibliothèque — la page autonome ne peut rien charger d'externe.
+  **Toute modification de ce fichier doit repasser `node scripts/qr-check.mjs`**, qui
+  décode réellement les codes produits avec jsQR.
+- **Notifications** (`/profil`) — la permission navigateur est réellement demandée, et
+  un aperçu montre la notification telle qu'elle s'affichera sur l'écran verrouillé.
+- **Drops programmés** — heure de sortie au moment de publier, file consultable et
+  annulable. Un drop programmé n'existe pour personne avant son heure, et son compte
+  à rebours ne démarre qu'à la sortie.
+- **Sondage** — posé dans le feed, résultat visible dès le vote. Sert à décider quoi
+  produire plutôt qu'à meubler.
+- **Mode discret** (`/profil`) — nom et icône neutres (l'onglet et la favicon changent
+  pour de vrai), et notifications sans expéditeur ni contenu.
+- **Relance de série** — n'apparaît que si rien n'a été ouvert aujourd'hui. La série se
+  compte par jour calendaire, l'échéance est minuit.
 
 Le **viewer plein écran** s'ouvre depuis n'importe quelle vignette : barres de progression
 segmentées, appui long pour mettre en pause, appui gauche/droite pour naviguer, glisser

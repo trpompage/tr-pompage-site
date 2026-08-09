@@ -6,10 +6,11 @@ import { Avatar } from '@/components/media/MediaTile'
 import { DropCard } from '@/components/feed/DropCard'
 import { StoryRail } from '@/components/feed/StoryRail'
 import { StoryViewer } from '@/components/story/StoryViewer'
+import { PollCard } from '@/components/feed/PollCard'
 import { Icon } from '@/components/ui/Icon'
 import { Button, ButtonLink } from '@/components/ui/Button'
 import { useStore } from '@/lib/store'
-import { compact, euros } from '@/lib/format'
+import { compact, euros, short } from '@/lib/format'
 
 export default function FeedPage() {
   const store = useStore()
@@ -43,7 +44,9 @@ export default function FeedPage() {
           <>
             <StoryRail drops={drops} onOpen={setViewerAt} />
 
+            {store.streakAtRisk && <StreakNudge />}
             {persona === 'creator' ? <CreatorStrip /> : <AccessCard locked={lockedCount} />}
+            <PollCard />
 
             <div className="mt-7">
               <DropCard drop={headline} variant="hero" onOpen={() => setViewerAt(0)} />
@@ -178,31 +181,84 @@ function Card({ children }: { children: React.ReactNode }) {
   return <div className="mt-6 rounded-tile bg-ink-2 p-5">{children}</div>
 }
 
-/** Raccourcis createur : les trois chiffres qui declenchent une action. */
+/**
+ * Relance de serie.
+ * N'apparait que quand la serie va reellement se rompre — un rappel permanent
+ * ne serait qu'un bandeau de plus, et cesserait d'etre lu.
+ */
+function StreakNudge() {
+  const { streak, now } = useStore()
+
+  const midnight = new Date(now)
+  midnight.setHours(24, 0, 0, 0)
+  const left = midnight.getTime() - now
+
+  return (
+    <div className="mt-6 flex items-center gap-3.5 rounded-tile bg-hot p-4 text-white">
+      <span aria-hidden className="shrink-0 text-[1.75rem] leading-none">
+        🔥
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[0.9375rem] font-bold leading-snug">
+          Plus que {short(left)} pour garder votre série de {streak} jours
+        </p>
+        <p className="mt-1 text-[0.8125rem] leading-snug text-white/80">
+          Il suffit d’ouvrir un drop avant minuit.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+/** Raccourcis createur : les chiffres qui declenchent une action, et rien d'autre. */
 function CreatorStrip() {
-  const { drops, creator, requests } = useStore()
+  const { drops, creator, requests, scheduled } = useStore()
   const pending = requests.filter((r) => r.status === 'pending').length
   const views = drops.reduce((n, d) => n + d.views, 0)
 
   return (
-    <div className="mt-6 grid grid-cols-3 gap-2.5">
-      {[
-        { label: 'Demandes', value: String(pending), href: '/demandes', hot: pending > 0 },
-        { label: 'Vues du jour', value: compact(views), href: '/studio/stats', hot: false },
-        { label: 'Abonnés', value: compact(creator.subscribers), href: '/studio/stats', hot: false },
-      ].map((stat) => (
+    <>
+      <div className="mt-6 grid grid-cols-3 gap-2.5">
+        {[
+          { label: 'Demandes', value: String(pending), href: '/demandes', hot: pending > 0 },
+          { label: 'Vues du jour', value: compact(views), href: '/studio/stats', hot: false },
+          { label: 'Abonnés', value: compact(creator.subscribers), href: '/studio/stats', hot: false },
+        ].map((stat) => (
+          <Link
+            key={stat.label}
+            href={stat.href}
+            className={`rounded-2xl p-3.5 transition-transform active:scale-[0.98] ${
+              stat.hot ? 'hot-bg text-white' : 'bg-ink-2'
+            }`}
+          >
+            <p className="title text-[1.75rem]">{stat.value}</p>
+            <p className={`label mt-1 ${stat.hot ? 'text-white/80' : 'text-faint'}`}>{stat.label}</p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
         <Link
-          key={stat.label}
-          href={stat.href}
-          className={`rounded-2xl p-3.5 transition-transform active:scale-[0.98] ${
-            stat.hot ? 'hot-bg text-white' : 'bg-ink-2'
-          }`}
+          href="/inviter"
+          className="flex items-center gap-2.5 rounded-2xl bg-ink-2 px-4 py-3.5 transition-transform active:scale-[0.98]"
         >
-          <p className="title text-[1.75rem]">{stat.value}</p>
-          <p className={`label mt-1 ${stat.hot ? 'text-white/80' : 'text-faint'}`}>{stat.label}</p>
+          <Icon name="link" size={18} />
+          <span className="text-[0.875rem] font-bold">Inviter</span>
         </Link>
-      ))}
-    </div>
+        <Link
+          href="/studio/file"
+          className="flex items-center gap-2.5 rounded-2xl bg-ink-2 px-4 py-3.5 transition-transform active:scale-[0.98]"
+        >
+          <Icon name="clock" size={18} />
+          <span className="min-w-0 flex-1 truncate text-[0.875rem] font-bold">File d’attente</span>
+          {scheduled.length > 0 && (
+            <span className="label shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-muted">
+              {scheduled.length}
+            </span>
+          )}
+        </Link>
+      </div>
+    </>
   )
 }
 

@@ -7,7 +7,7 @@ import { MediaTile } from '@/components/media/MediaTile'
 import { Icon } from '@/components/ui/Icon'
 import { Button } from '@/components/ui/Button'
 import { useStore } from '@/lib/store'
-import { euros } from '@/lib/format'
+import { compact, euros } from '@/lib/format'
 import type { Access } from '@/lib/types'
 
 type CamState = 'idle' | 'on' | 'denied' | 'unsupported'
@@ -21,6 +21,14 @@ const ACCESS_OPTIONS: { id: Access; label: string; hint: string }[] = [
 const LIFESPANS = [6, 12, 24, 48]
 const PPV_PRICES = [300, 500, 900, 1500]
 
+/** Minutes avant la prochaine occurrence de `hour`:00. */
+function minutesUntil(now: number, hour: number): number {
+  const target = new Date(now)
+  target.setHours(hour, 0, 0, 0)
+  if (target.getTime() <= now) target.setDate(target.getDate() + 1)
+  return Math.round((target.getTime() - now) / 60000)
+}
+
 export default function StudioPage() {
   const store = useStore()
   const router = useRouter()
@@ -32,6 +40,7 @@ export default function StudioPage() {
   const [access, setAccess] = useState<Access>('subscribers')
   const [priceCents, setPriceCents] = useState(900)
   const [lifespan, setLifespan] = useState(24)
+  const [delay, setDelay] = useState(0)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -100,8 +109,10 @@ export default function StudioPage() {
       priceCents: access === 'ppv' ? priceCents : undefined,
       lifespanHours: lifespan,
       previewSrc: shot ?? undefined,
+      delayMinutes: delay,
     })
-    router.push('/')
+    // Un drop programmé n'a rien à montrer dans le feed : on va le voir en file.
+    router.push(delay > 0 ? '/studio/file' : '/')
   }
 
   if (store.persona !== 'creator') return <CreatorOnly />
@@ -268,25 +279,51 @@ export default function StudioPage() {
                 key={hours}
                 onClick={() => setLifespan(hours)}
                 aria-pressed={lifespan === hours}
-                className={`label flex-1 rounded-xl py-2.5 transition-colors ${
-                  lifespan === hours ? 'hot-bg text-white' : 'hairline text-muted hover:bg-white/[0.06]'
+                className={`label flex-1 rounded-xl py-3 transition-colors ${
+                  lifespan === hours ? 'hot-bg text-white' : 'bg-ink-2 text-muted'
                 }`}
               >
                 {hours} h
               </button>
             ))}
           </div>
-          <p className="mt-2.5 text-[0.75rem] leading-relaxed text-faint">
-            Passé ce délai, le fichier est supprimé du stockage et la ligne de base retirée.
-            Aucune sauvegarde n’est conservée.
+          <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-faint">
+            Passé ce délai, le fichier est supprimé du stockage. Aucune sauvegarde.
+          </p>
+        </Field>
+
+        <Field label="Quand">
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { label: 'Maintenant', minutes: 0 },
+              { label: 'Dans 2 h', minutes: 120 },
+              { label: 'Ce soir, 21 h', minutes: minutesUntil(store.now, 21) },
+              { label: 'Demain, 9 h', minutes: minutesUntil(store.now, 9) },
+            ].map((slot) => (
+              <button
+                key={slot.label}
+                onClick={() => setDelay(slot.minutes)}
+                aria-pressed={delay === slot.minutes}
+                className={`rounded-xl py-3 text-[0.875rem] font-bold transition-colors ${
+                  delay === slot.minutes ? 'hot-bg text-white' : 'bg-ink-2 text-muted'
+                }`}
+              >
+                {slot.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2.5 text-[0.8125rem] leading-relaxed text-faint">
+            {delay === 0
+              ? `${compact(store.creator.subscribers)} abonnés seront prévenus tout de suite.`
+              : 'Le drop n’existe pour personne avant son heure — et son compte à rebours ne démarre qu’à ce moment-là.'}
           </p>
         </Field>
 
         <div className="mt-8 grid gap-2.5">
-          <Button size="lg" full icon="bolt" onClick={publish}>
-            Publier le drop
+          <Button size="lg" full icon={delay === 0 ? 'bolt' : 'clock'} onClick={publish}>
+            {delay === 0 ? 'Publier maintenant' : 'Programmer'}
           </Button>
-          <Button variant="ghost" size="sm" full onClick={() => setStep('capture')}>
+          <Button variant="ghost" full onClick={() => setStep('capture')}>
             Reprendre la photo
           </Button>
         </div>
