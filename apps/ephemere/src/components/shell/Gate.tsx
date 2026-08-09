@@ -30,12 +30,12 @@ function Splash() {
       <div className="relative grid place-items-center">
         <div
           aria-hidden
-          className="anim-breathe absolute size-64"
+          className="absolute size-64"
           style={{
             background: 'radial-gradient(closest-side, rgba(255,61,110,.4), transparent 70%)',
           }}
         />
-        <p className="relative font-display text-3xl text-bone/40">Éphémère</p>
+        <p className="relative title text-3xl text-bone/40">Éphémère</p>
       </div>
     </div>
   )

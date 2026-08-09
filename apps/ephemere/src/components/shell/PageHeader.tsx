@@ -19,7 +19,7 @@ export function PageHeader({
   const router = useRouter()
 
   return (
-    <header className="glass sticky top-0 z-20 flex items-center gap-3 border-b border-white/[0.06] px-3 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))]">
+    <header className="bar sticky top-0 z-20 flex items-center gap-3 border-b border-white/[0.06] px-3 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))]">
       {back && (
         <button
           onClick={() => router.back()}

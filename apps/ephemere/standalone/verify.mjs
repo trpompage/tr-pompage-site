@@ -28,20 +28,38 @@ await page.getByRole('button', { name: /18 ans/ }).click()
 await page.waitForTimeout(900)
 await page.screenshot({ path: `${OUT}/b-feed.png` })
 
-// S'abonner via le parcours réel
-await page.getByRole('link', { name: /Rejoindre/ }).first().click()
+// Demander l'accès
+await page.getByRole('link', { name: /Demander l’accès/ }).click()
 await page.waitForTimeout(700)
-await page.screenshot({ path: `${OUT}/c-rejoindre.png` })
-await page.getByRole('button', { name: /Rejoindre pour/ }).click()
-await page.waitForTimeout(800)
-await page.screenshot({ path: `${OUT}/d-confirmation.png` })
+await page.getByLabel('Votre pseudo').fill('thomas_69')
+await page.getByRole('button', { name: /Envoyer ma demande/ }).click()
+await page.waitForTimeout(700)
+await page.screenshot({ path: `${OUT}/c-demande-envoyee.png` })
 
-// Retour au feed, ouverture du viewer
+// Se mettre en créateur et accepter sa propre demande
+await page.getByRole('button', { name: 'Régie de démonstration' }).click()
+await page.getByRole('button', { name: /Créateur/ }).click()
+await page.waitForTimeout(400)
+await page.getByRole('button', { name: 'Régie de démonstration' }).click()
+await page.evaluate(() => (window.location.hash = '/demandes'))
+await page.waitForTimeout(700)
+await page.screenshot({ path: `${OUT}/d-demandes.png` })
+
+// Repasser abonné et payer
+await page.getByRole('button', { name: 'Régie de démonstration' }).click()
+await page.getByRole('button', { name: /Accepté/ }).click()
+await page.waitForTimeout(400)
+await page.getByRole('button', { name: 'Régie de démonstration' }).click()
+await page.evaluate(() => (window.location.hash = '/rejoindre'))
+await page.waitForTimeout(700)
+await page.screenshot({ path: `${OUT}/e-payer.png` })
+await page.getByRole('button', { name: /Payer/ }).click()
+await page.waitForTimeout(800)
 await page.getByRole('link', { name: /Voir les drops/ }).click()
 await page.waitForTimeout(800)
 await page.locator('[data-drop]').first().click()
 await page.waitForTimeout(900)
-await page.screenshot({ path: `${OUT}/e-story.png` })
+await page.screenshot({ path: `${OUT}/f-story.png` })
 await page.getByRole('button', { name: 'Fermer' }).click()
 await page.waitForTimeout(500)
 
@@ -50,23 +68,23 @@ await page.getByRole('link', { name: /Messages/ }).click()
 await page.waitForTimeout(600)
 await page.getByRole('link', { name: /Marc L/ }).click()
 await page.waitForTimeout(700)
-await page.screenshot({ path: `${OUT}/f-conversation.png` })
+await page.screenshot({ path: `${OUT}/g-conversation.png` })
 
 // Route inexistante -> écran 404
 await page.evaluate(() => (window.location.hash = '/nexiste-pas'))
 await page.waitForTimeout(700)
-await page.screenshot({ path: `${OUT}/g-404.png` })
+await page.screenshot({ path: `${OUT}/h-404.png` })
 
-// Rôle créateur via la régie
+// Revenus, côté créateur
 await page.evaluate(() => (window.location.hash = '/'))
 await page.waitForTimeout(500)
 await page.getByRole('button', { name: 'Régie de démonstration' }).click()
 await page.getByRole('button', { name: /Créateur/ }).click()
-await page.waitForTimeout(500)
+await page.waitForTimeout(400)
 await page.getByRole('button', { name: 'Régie de démonstration' }).click()
 await page.evaluate(() => (window.location.hash = '/studio/stats'))
 await page.waitForTimeout(900)
-await page.screenshot({ path: `${OUT}/h-stats.png` })
+await page.screenshot({ path: `${OUT}/i-revenus.png` })
 
 await browser.close()
 

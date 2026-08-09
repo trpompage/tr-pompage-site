@@ -74,6 +74,39 @@ export interface Thread {
   tippedCents: number
 }
 
+/**
+ * Etat d'acces d'un visiteur.
+ * L'entree se fait sur demande : le createur valide avant qu'un compte puisse
+ * s'abonner. C'est le reflexe "ajouter en ami" du public vise, et ca laisse la
+ * main sur qui entre.
+ */
+export type AccessState = 'none' | 'pending' | 'declined' | 'approved'
+
+export interface AccessRequest {
+  id: string
+  pseudo: string
+  /** Message libre laisse par le demandeur. */
+  note?: string
+  /** Age de la demande au demarrage de la session, en minutes. */
+  ageMinutes: number
+  /** D'ou vient la personne — utile pour mesurer les canaux d'entree. */
+  from: 'snapchat' | 'lien' | 'instagram' | 'bouche-à-oreille'
+  status: 'pending' | 'approved' | 'declined'
+  /** Demande emise par l'utilisateur courant pendant la demo. */
+  mine?: boolean
+}
+
+/** Moyen de paiement propose a l'abonnement. */
+export interface PayMethod {
+  id: string
+  label: string
+  /** Argument decisif, affiche sous le libelle. */
+  note: string
+  icon: 'apple' | 'card' | 'ticket' | 'coin'
+  /** Delai avant acces effectif. */
+  instant: boolean
+}
+
 export interface Subscription {
   active: boolean
   /** Montant mensuel choisi librement par l'abonne, en centimes. */

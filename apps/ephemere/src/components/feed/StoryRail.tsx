@@ -5,25 +5,26 @@ import { MediaTile } from '../media/MediaTile'
 import { DecayRing } from '../ui/Countdown'
 import { Icon } from '../ui/Icon'
 import { useStore, type LiveDrop } from '@/lib/store'
-import { clock } from '@/lib/format'
+import { short } from '@/lib/format'
 
 /**
- * Rail horizontal des drops encore en ligne.
- * L'anneau autour de chaque vignette se vide au rythme de sa duree de vie.
+ * Rail horizontal des drops en ligne.
+ * Meme grammaire que les stories : anneau plein = pas encore vu, anneau grise =
+ * deja ouvert. Ici l'anneau se vide aussi au fil de la duree de vie.
  */
 export function StoryRail({ drops, onOpen }: { drops: LiveDrop[]; onOpen: (index: number) => void }) {
   const store = useStore()
 
   return (
     <div className="no-bar -mx-4 overflow-x-auto px-4">
-      <ul className="flex gap-3.5 pb-1">
+      <ul className="flex gap-4 pb-1">
         {store.persona === 'creator' && (
           <li>
-            <Link href="/studio" className="grid w-[68px] justify-items-center gap-1.5">
-              <span className="hairline grid size-[68px] place-items-center rounded-full bg-white/[0.04] text-bone/70 transition-colors hover:bg-white/[0.08]">
-                <Icon name="plus" size={22} />
+            <Link href="/studio" className="grid w-[72px] justify-items-center gap-2">
+              <span className="grid size-[72px] place-items-center rounded-full border-2 border-dashed border-white/25 text-bone/70">
+                <Icon name="plus" size={24} />
               </span>
-              <span className="label truncate text-faint">Publier</span>
+              <span className="label text-faint">Publier</span>
             </Link>
           </li>
         )}
@@ -35,23 +36,24 @@ export function StoryRail({ drops, onOpen }: { drops: LiveDrop[]; onOpen: (index
             <li key={drop.id}>
               <button
                 onClick={() => onOpen(i)}
-                className="grid w-[68px] justify-items-center gap-1.5 transition-transform duration-200 active:scale-95"
+                className="grid w-[72px] justify-items-center gap-2 transition-transform duration-150 active:scale-95"
               >
-                <DecayRing freshness={drop.freshness} size={68}>
+                <DecayRing freshness={drop.freshness} size={72} stroke={2.5} dim={seen}>
                   <MediaTile
                     seed={drop.seed}
                     src={drop.previewSrc}
                     kind={drop.kind}
+                    showBadges={false}
                     locked={!visible}
                     lockBlur={9}
                     freshness={drop.freshness}
-                    className={`size-[58px] rounded-full ${seen ? 'opacity-55' : ''}`}
+                    className={`size-[60px] rounded-full ${seen ? 'opacity-55' : ''}`}
                   />
                 </DecayRing>
                 <span
-                  className={`label tabular-nums ${drop.freshness < 1 / 24 ? 'text-ember' : 'text-faint'}`}
+                  className={`label tabular-nums ${drop.freshness < 1 / 24 ? 'text-hot' : 'text-faint'}`}
                 >
-                  {clock(drop.remaining)}
+                  {short(drop.remaining)}
                 </span>
               </button>
             </li>

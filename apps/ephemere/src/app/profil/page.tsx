@@ -23,7 +23,7 @@ export default function ProfilePage() {
           <Avatar
             seed={creator ? store.creator.seed : 'abonne-anonyme'}
             size={62}
-            ring={creator ? 'ember' : null}
+            ring={creator ? 'hot' : null}
           />
           <div className="min-w-0">
             <p className="text-[1.0625rem] font-semibold leading-tight">
@@ -77,7 +77,7 @@ function ViewerAccount() {
   if (persona !== 'subscriber') {
     return (
       <div className="hairline mt-6 rounded-3xl bg-white/[0.03] p-5 text-center">
-        <p className="font-display text-[1.5rem] leading-tight">Pas encore abonné</p>
+        <p className="title text-[1.5rem] leading-tight">Pas encore abonné</p>
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-muted">
           Les drops du jour restent floutés tant que l’abonnement n’est pas actif.
         </p>
@@ -92,11 +92,11 @@ function ViewerAccount() {
 
   return (
     <div className="relative mt-6 overflow-hidden rounded-3xl p-5">
-      <div aria-hidden className="ember-bg absolute inset-0 opacity-[0.14]" />
+      <div aria-hidden className="hot-bg absolute inset-0 opacity-[0.14]" />
       <div className="hairline absolute inset-0 rounded-3xl" />
       <div className="relative">
-        <p className="label text-gold">Abonnement actif</p>
-        <p className="mt-2 font-display text-[2.25rem] leading-none tabular-nums">
+        <p className="label text-sun">Abonnement actif</p>
+        <p className="mt-2 title text-[2.25rem] leading-none tabular-nums">
           {euros(amountCents)}
           <span className="ml-1 font-sans text-[0.875rem] font-medium text-muted">/ mois</span>
         </p>
@@ -184,7 +184,7 @@ function Row({
       {toggle && (
         <span
           className={`relative h-6 w-10 shrink-0 rounded-full transition-colors ${
-            toggle.on ? 'ember-bg' : 'bg-white/15'
+            toggle.on ? 'hot-bg' : 'bg-white/15'
           }`}
         >
           <span

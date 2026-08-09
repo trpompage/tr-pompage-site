@@ -19,11 +19,7 @@ const ROOT = resolve(HERE, '..')
 const DIST = resolve(HERE, 'dist')
 
 const FONTS_CSS_URL =
-  'https://fonts.googleapis.com/css2' +
-  '?family=Instrument+Serif:wght@400' +
-  '&family=Inter+Tight:wght@400;500;600;700' +
-  '&family=JetBrains+Mono:wght@400;700' +
-  '&display=swap'
+  'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap'
 
 // UA moderne : sans lui, Google renvoie du TTF au lieu du woff2.
 const UA =
@@ -104,8 +100,8 @@ const html = `<title>ÉPHÉMÈRE — prototype</title>
 <style>
 ${fonts}
 ${css}
-:root { --ff-display: 'Instrument Serif'; --ff-sans: 'Inter Tight'; --ff-mono: 'JetBrains Mono'; }
-html, body { height: 100%; margin: 0; background: #08070a; }
+:root { --ff-sans: 'Figtree'; }
+html, body { height: 100%; margin: 0; background: #0a0a0c; }
 #root { min-height: 100dvh; }
 </style>
 <div id="root"></div>

@@ -1,52 +1,51 @@
 'use client'
 
-import { HOUR, clock } from '@/lib/format'
+import { HOUR, MINUTE, clock, short } from '@/lib/format'
 import { useStore } from '@/lib/store'
-import { Icon } from './Icon'
 
-/** Compte a rebours avant purge. Vire a la braise dans la derniere heure. */
-export function Countdown({
-  to,
-  className = '',
-  withIcon = true,
-}: {
-  to: number
-  className?: string
-  withIcon?: boolean
-}) {
+/**
+ * Temps restant avant effacement.
+ *
+ * Lecture courte par defaut ("23 h", "45 min") : tant qu'il reste des heures,
+ * la seconde pres n'apporte rien. Le chronometre complet n'apparait que dans la
+ * derniere minute, la ou il cree vraiment de l'urgence.
+ */
+export function Countdown({ to, className = '' }: { to: number; className?: string }) {
   const { now } = useStore()
   const remaining = to - now
-  const critical = remaining < HOUR
+  const urgent = remaining < HOUR
 
   return (
     <span
-      className={`label inline-flex items-center gap-1 tabular-nums ${critical ? 'text-ember' : 'text-bone/70'} ${className}`}
+      className={`label tabular-nums ${urgent ? 'text-hot' : 'text-bone/60'} ${className}`}
       title="Temps restant avant effacement définitif"
     >
-      {withIcon && <Icon name="clock" size={11} />}
-      {clock(remaining)}
+      {remaining < MINUTE ? clock(remaining) : short(remaining)}
     </span>
   )
 }
 
 /**
- * Anneau de vie autour d'une vignette : plein a la publication, vide a la purge.
- * Purement decoratif — la valeur chiffree est toujours donnee a cote.
+ * Anneau de progression autour d'une vignette — le repere de story que le public
+ * connait deja. Plein a la publication, vide a l'instant de la purge.
  */
 export function DecayRing({
   freshness,
   size = 68,
   stroke = 2.5,
+  dim = false,
   children,
 }: {
   freshness: number
   size?: number
   stroke?: number
+  /** Drop deja vu : anneau grise, comme une story consultee. */
+  dim?: boolean
   children?: React.ReactNode
 }) {
   const r = (size - stroke) / 2
   const circumference = 2 * Math.PI * r
-  const critical = freshness < 1 / 24
+  const urgent = freshness < 1 / 24
 
   return (
     <span className="relative inline-grid place-items-center" style={{ width: size, height: size }}>
@@ -57,25 +56,19 @@ export function DecayRing({
         aria-hidden="true"
         focusable="false"
       >
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.1)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke={critical ? 'var(--color-ember)' : 'url(#decay-grad)'}
+          stroke={dim ? 'rgba(255,255,255,.28)' : urgent ? 'var(--color-hot)' : 'var(--color-hot)'}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={circumference * (1 - freshness)}
           className="transition-[stroke-dashoffset] duration-1000 ease-linear"
         />
-        <defs>
-          <linearGradient id="decay-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="var(--color-ember)" />
-            <stop offset="100%" stopColor="var(--color-ember-2)" />
-          </linearGradient>
-        </defs>
       </svg>
       {children}
     </span>

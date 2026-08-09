@@ -13,9 +13,9 @@ import { compact, euros } from '@/lib/format'
 const PROCESSOR_FEE = 0.135
 
 const SERIES = [
-  { key: 'subsCents', label: 'Abonnements', color: 'var(--color-ember)' },
-  { key: 'tipsCents', label: 'Pourboires', color: 'var(--color-gold)' },
-  { key: 'ppvCents', label: 'À l’unité', color: 'var(--color-plum)' },
+  { key: 'subsCents', label: 'Abonnements', color: 'var(--color-hot)' },
+  { key: 'tipsCents', label: 'Pourboires', color: 'var(--color-sun)' },
+  { key: 'ppvCents', label: 'À l’unité', color: 'var(--color-sky)' },
 ] as const
 
 export default function StatsPage() {
@@ -44,19 +44,19 @@ export default function StatsPage() {
 
   return (
     <>
-      <PageHeader title="Studio" subtitle="14 derniers jours" back={false} />
+      <PageHeader title="Revenus" subtitle="14 derniers jours" back={false} />
 
       <div className="px-4 pb-12 pt-5">
         {/* Revenu */}
         <section>
           <p className="label text-faint">Encaissé (brut)</p>
-          <p className="mt-1.5 font-display text-[3rem] leading-none tabular-nums">
+          <p className="mt-1.5 title text-[3rem] leading-none tabular-nums">
             {euros(gross, { decimals: false })}
           </p>
           <p className="mt-2.5 flex flex-wrap items-center gap-2 text-[0.8125rem]">
             <span
               className={`label rounded-full px-2 py-1 ${
-                delta >= 0 ? 'bg-live/15 text-live' : 'bg-ember/15 text-ember'
+                delta >= 0 ? 'bg-mint/15 text-mint' : 'bg-hot/15 text-hot'
               }`}
             >
               {delta >= 0 ? '+' : ''}
@@ -175,7 +175,7 @@ function Kpi({ label, value, icon }: { label: string; value: string; icon: 'user
       <span className="text-faint">
         <Icon name={icon} size={15} />
       </span>
-      <p className="mt-2 font-display text-[1.625rem] leading-none tabular-nums">{value}</p>
+      <p className="mt-2 title text-[1.625rem] leading-none tabular-nums">{value}</p>
       <p className="label mt-1.5 text-faint">{label}</p>
     </div>
   )
@@ -189,7 +189,7 @@ function CreatorOnly() {
         <div className="mx-auto grid size-14 place-items-center rounded-full border border-white/10 text-faint">
           <Icon name="chart" size={22} />
         </div>
-        <p className="mt-6 font-display text-[1.75rem] leading-tight">Statistiques</p>
+        <p className="mt-6 title text-[1.75rem] leading-tight">Statistiques</p>
         <p className="mt-3 text-[0.875rem] leading-relaxed text-muted">
           Réservé au compte créateur.
         </p>

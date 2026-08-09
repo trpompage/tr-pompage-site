@@ -60,7 +60,7 @@ export function Conversation({ threadId }: { threadId: string }) {
         <div ref={bottom} />
       </div>
 
-      <div className="glass shrink-0 border-t border-white/[0.06] px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]">
+      <div className="bar shrink-0 border-t border-white/[0.06] px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]">
         <div className="flex items-center gap-2">
           <button
             aria-label="Joindre un média éphémère"
@@ -80,7 +80,7 @@ export function Conversation({ threadId }: { threadId: string }) {
               onClick={send}
               disabled={!draft.trim()}
               aria-label="Envoyer"
-              className="ember-bg grid size-8 place-items-center rounded-full text-white disabled:opacity-30"
+              className="hot-bg grid size-8 place-items-center rounded-full text-white disabled:opacity-30"
             >
               <Icon name="send" size={14} />
             </button>
@@ -137,7 +137,7 @@ function Bubble({ message, onOpenMedia }: { message: LiveMessage; onOpenMedia: (
         {message.body && (
           <p
             className={`rounded-2xl px-3.5 py-2.5 text-[0.875rem] leading-snug ${
-              mine ? 'ember-bg text-white' : 'hairline bg-white/[0.05] text-bone'
+              mine ? 'hot-bg text-white' : 'hairline bg-white/[0.05] text-bone'
             }`}
           >
             {message.body}
@@ -178,7 +178,7 @@ function Peek({ message, onClose }: { message: LiveMessage; onClose: () => void 
       role="dialog"
       aria-modal="true"
       aria-label="Média à lecture unique"
-      className="absolute inset-0 z-40 bg-void"
+      className="absolute inset-0 z-40 bg-ink"
     >
       <MediaTile
         seed={message.media.seed}
@@ -187,7 +187,7 @@ function Peek({ message, onClose }: { message: LiveMessage; onClose: () => void 
         className="absolute inset-0 h-full w-full"
       />
 
-      <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-void/80 to-transparent px-4 pb-10 pt-[calc(1rem+env(safe-area-inset-top,0px))]">
+      <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-ink/80 to-transparent px-4 pb-10 pt-[calc(1rem+env(safe-area-inset-top,0px))]">
         <div className="flex items-center justify-between">
           <span className="label tabular-nums text-bone">{clock(left)}</span>
           <button
@@ -207,7 +207,7 @@ function Peek({ message, onClose }: { message: LiveMessage; onClose: () => void 
       </div>
 
       {message.body && (
-        <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-void/90 to-transparent px-5 pt-16 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] text-[0.9375rem] font-medium">
+        <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/90 to-transparent px-5 pt-16 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] text-[0.9375rem] font-medium">
           {message.body}
         </p>
       )}

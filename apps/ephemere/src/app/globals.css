@@ -2,32 +2,31 @@
 
 /* ------------------------------------------------------------------ *
  * ÉPHÉMÈRE — jetons de design
- * Nuit chaude + braise. Volontairement distinct du site TR Pompage.
+ *
+ * Parti pris : une app, pas une plaquette. Le public vient de Snapchat,
+ * il doit retrouver ses reflexes en trois secondes.
+ *   - fond noir neutre (pas de teinte chaude "premium")
+ *   - UNE couleur d'accent, plate, jamais en degrade
+ *   - UNE famille de caracteres, le contraste vient du gras
+ *   - grands rayons, gros boutons, cibles tactiles larges
  * ------------------------------------------------------------------ */
 @theme {
-  --color-void: #08070a;
-  --color-void-2: #0e0c12;
-  --color-surface: #16141d;
-  --color-surface-2: #201d29;
-  --color-line: #2b2634;
-  --color-bone: #f4efeb;
-  --color-muted: #9c94a8;
-  --color-faint: #6a6377;
+  --color-ink: #0a0a0c;
+  --color-ink-2: #141418;
+  --color-ink-3: #1e1e24;
+  --color-line: #2c2c34;
+  --color-bone: #ffffff;
+  --color-muted: #9494a1;
+  --color-faint: #62626e;
 
-  --color-ember: #ff3d6e;
-  --color-ember-2: #ff8a3d;
-  --color-plum: #a855f7;
-  --color-gold: #e9c98d;
-  --color-live: #3ce08c;
+  --color-hot: #ff2f5e;
+  --color-mint: #00e28a;
+  --color-sun: #ffc53d;
+  --color-sky: #3d9bff;
 
-  /* Les familles reelles arrivent par --ff-* : next/font les pose dans le layout,
-     le build autonome dans son propre bloc :root. Ne pas nommer ces variables
-     --font-* : @theme redefinit deja --font-display et la reference serait cyclique. */
-  --font-display: var(--ff-display), Georgia, 'Times New Roman', serif;
   --font-sans: var(--ff-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--ff-mono), ui-monospace, 'SF Mono', monospace;
 
-  --radius-tile: 1.375rem;
+  --radius-tile: 1.5rem;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -43,26 +42,24 @@
   }
 
   body {
-    background: var(--color-void);
+    background: var(--color-ink);
     color: var(--color-bone);
     font-family: var(--font-sans);
-    font-feature-settings: 'ss01', 'cv05';
     overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background: var(--color-ember);
+    background: var(--color-hot);
     color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ember);
+    outline: 2px solid var(--color-hot);
     outline-offset: 3px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
-  /* Les rails horizontaux se font a la main, sans barre visible. */
   .no-bar {
     scrollbar-width: none;
   }
@@ -72,120 +69,59 @@
 }
 
 @layer components {
-  /* Etiquette technique : mono, capitales, interlettrage large. */
+  /* Titre. Le caractere vient du gras et du resserrement, pas d'une seconde
+     famille : une seule police a charger, une seule chose a reconnaitre. */
+  .title {
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.03;
+  }
+
+  /* Mention secondaire. Volontairement en casse normale : les micro-libelles
+     en capitales espacees sont illisibles au pouce et font "tableau de bord". */
   .label {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    line-height: 1;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
   }
 
-  .ember-text {
-    background: linear-gradient(104deg, var(--color-ember) 8%, var(--color-ember-2) 92%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  .hot-text {
+    color: var(--color-hot);
   }
 
-  .ember-bg {
-    background: linear-gradient(104deg, var(--color-ember) 0%, var(--color-ember-2) 100%);
+  .hot-bg {
+    background: var(--color-hot);
   }
 
-  /* Panneau translucide pose sur le media (barre du haut, nav du bas). */
-  .glass {
-    background: color-mix(in oklab, var(--color-void) 72%, transparent);
-    backdrop-filter: blur(20px) saturate(1.6);
-    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  /* Barres du haut et du bas : opaques. Le verre depoli coute cher en GPU
+     et brouille la lecture sur un fond photo. */
+  .bar {
+    background: color-mix(in oklab, var(--color-ink) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   .hairline {
-    border: 1px solid color-mix(in oklab, var(--color-bone) 9%, transparent);
-  }
-
-  /* Curseur de montant : piste invisible, pouce en braise.
-     Le <input type="range"> reste natif — clavier et lecteurs d'ecran gratuits. */
-  .range {
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-    cursor: grab;
-  }
-  .range:active {
-    cursor: grabbing;
-  }
-  .range::-webkit-slider-runnable-track {
-    height: 100%;
-    background: transparent;
-  }
-  .range::-moz-range-track {
-    height: 100%;
-    background: transparent;
-  }
-  .range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 3px;
-    height: 56px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, var(--color-ember), var(--color-ember-2));
-    box-shadow: 0 0 10px 0 color-mix(in oklab, var(--color-ember) 55%, transparent);
-  }
-  .range::-moz-range-thumb {
-    width: 3px;
-    height: 56px;
-    border: 0;
-    border-radius: 2px;
-    background: linear-gradient(180deg, var(--color-ember), var(--color-ember-2));
-    box-shadow: 0 0 10px 0 color-mix(in oklab, var(--color-ember) 55%, transparent);
-  }
-
-  /* Halo de braise derriere les elements premium. */
-  .ember-glow {
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--color-ember) 34%, transparent),
-      0 14px 44px -14px color-mix(in oklab, var(--color-ember) 55%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-bone) 10%, transparent);
   }
 }
 
 @layer utilities {
-  /* Encoche et barre de gestes.
-     A n'utiliser QUE sur un element sans `pt-*`/`pb-*` concurrent : ces classes
-     ecrasent le padding Tailwind au lieu de s'y ajouter. Partout ailleurs,
-     ecrire la marge de securite dans la valeur : pt-[calc(0.75rem+env(...))]. */
   .safe-b {
     padding-bottom: max(env(safe-area-inset-bottom), 0px);
   }
   .safe-t {
     padding-top: max(env(safe-area-inset-top), 0px);
   }
-
-  .stack {
-    display: grid;
-  }
-  .stack > * {
-    grid-area: 1 / 1;
-  }
 }
 
 /* ------------------------------------------------------------------ *
- * Animations
+ * Animations — trois, pas plus. Chacune signale quelque chose.
  * ------------------------------------------------------------------ */
-@keyframes breathe {
-  0%,
-  100% {
-    transform: scale(1) translate3d(0, 0, 0);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.14) translate3d(2%, -3%, 0);
-    opacity: 1;
-  }
-}
-
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -196,7 +132,7 @@
 @keyframes pop {
   from {
     opacity: 0;
-    transform: scale(0.94);
+    transform: scale(0.95);
   }
   to {
     opacity: 1;
@@ -204,9 +140,10 @@
   }
 }
 
+/* Presence : le seul element qui bouge en continu. */
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-live) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-mint) 55%, transparent);
   }
   70% {
     box-shadow: 0 0 0 7px transparent;
@@ -216,32 +153,16 @@
   }
 }
 
-@keyframes sweep {
-  from {
-    transform: translateX(-120%);
-  }
-  to {
-    transform: translateX(220%);
-  }
-}
-
-.anim-breathe {
-  animation: breathe 14s var(--ease-out-quint) infinite;
-}
 .anim-rise {
-  animation: rise 0.6s var(--ease-out-quint) both;
+  animation: rise 0.4s var(--ease-out-quint) both;
 }
 .anim-pop {
-  animation: pop 0.32s var(--ease-out-quint) both;
+  animation: pop 0.24s var(--ease-out-quint) both;
 }
 .anim-live {
   animation: pulse-ring 2.4s ease-out infinite;
 }
-.anim-sweep {
-  animation: sweep 2.6s ease-in-out infinite;
-}
 
-/* Accessibilite : plus aucune animation decorative, transitions ramenees a l'instantane. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

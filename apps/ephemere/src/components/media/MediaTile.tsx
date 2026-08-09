@@ -50,7 +50,7 @@ export function MediaTile({
   const filter = locked ? `blur(${lockBlur}px) saturate(1.35) brightness(0.72)` : decay
 
   return (
-    <div className={`relative overflow-hidden bg-void-2 ${className}`} style={style}>
+    <div className={`relative overflow-hidden bg-ink-2 ${className}`} style={style}>
       {/* Pile de degrades — le "media". Floutee d'un bloc quand le drop est verrouille. */}
       <div
         className="absolute inset-0 transition-[filter] duration-500"
@@ -65,7 +65,7 @@ export function MediaTile({
             {look.layers.map((layer, i) => (
               <div
                 key={i}
-                className={i < 2 ? 'anim-breathe absolute inset-0' : 'absolute inset-0'}
+                className={i < 2 ? 'absolute inset-0' : 'absolute inset-0'}
                 style={{
                   background: layer.background,
                   mixBlendMode: layer.mixBlendMode,
@@ -85,9 +85,9 @@ export function MediaTile({
       />
 
       {locked && (
-        <div className="absolute inset-0 grid place-items-center bg-void/30">
+        <div className="absolute inset-0 grid place-items-center bg-ink/30">
           <div
-            className="grid place-items-center rounded-full border border-white/15 bg-void/55 backdrop-blur-md"
+            className="grid place-items-center rounded-full border border-white/15 bg-ink/55 backdrop-blur-md"
             style={{ width: lockBlur < 16 ? 30 : 48, height: lockBlur < 16 ? 30 : 48 }}
           >
             <Icon name="lock" size={lockBlur < 16 ? 13 : 19} />
@@ -99,13 +99,13 @@ export function MediaTile({
       {showBadges && !locked && (kind === 'video' || pieces) && (
         <div className="absolute right-2.5 top-2.5 flex items-center gap-1.5">
           {pieces ? (
-            <span className="label flex items-center gap-1 rounded-full bg-void/65 px-2 py-1 backdrop-blur-md">
+            <span className="label flex items-center gap-1 rounded-full bg-ink/65 px-2 py-1 backdrop-blur-md">
               <Icon name="layers" size={11} />
               {pieces}
             </span>
           ) : null}
           {kind === 'video' ? (
-            <span className="label flex items-center gap-1 rounded-full bg-void/65 px-2 py-1 backdrop-blur-md">
+            <span className="label flex items-center gap-1 rounded-full bg-ink/65 px-2 py-1 backdrop-blur-md">
               <Icon name="play" size={10} filled />
               {durationSec ? mmss(durationSec) : 'VIDÉO'}
             </span>
@@ -127,8 +127,8 @@ export function Avatar({
 }: {
   seed: string
   size?: number
-  /** Anneau de presence : vert si en ligne, braise sinon. */
-  ring?: 'live' | 'ember' | null
+  /** Anneau de presence : vert si en ligne, accent sinon. */
+  ring?: 'live' | 'hot' | null
   className?: string
 }) {
   const look = avatarLook(seed)
@@ -141,11 +141,8 @@ export function Avatar({
         <span
           className="absolute inset-0 rounded-full"
           style={{
-            padding: 2,
-            background:
-              ring === 'live'
-                ? 'linear-gradient(140deg,#3ce08c,#8ef0bf)'
-                : 'linear-gradient(140deg,#ff3d6e,#ff8a3d)',
+            padding: 2.5,
+            background: ring === 'live' ? 'var(--color-mint)' : 'var(--color-hot)',
             WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
             WebkitMaskComposite: 'xor',
             maskComposite: 'exclude',

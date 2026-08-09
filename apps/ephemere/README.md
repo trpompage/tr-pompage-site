@@ -44,25 +44,41 @@ purge réelle des médias).
 
 ## Régie de démonstration
 
-Pastille en bas à droite. Elle permet de :
+Pastille en bas à droite. Elle rejoue les cinq étapes du parcours dans l'ordre —
+Arrivée, En attente, Accepté, Abonné, Créateur — et permet d'**avancer l'horloge**
+de 1, 6 ou 12 h pour voir les drops se désaturer puis disparaître.
 
-- basculer entre **Visiteur** (tout est flouté), **Abonné** (accès aux drops) et **Créateur** (studio + statistiques) ;
-- **avancer l'horloge** de 1, 6 ou 12 h pour voir les drops se désaturer puis disparaître ;
-- réinitialiser la session.
+Boucle intéressante à montrer : demander l'accès sous un pseudo, passer en
+**Créateur**, retrouver sa propre demande en tête de file, l'accepter, revenir
+en **Abonné**.
 
 L'horloge est recalée à chaque chargement de page : les drops repartent avec leur âge
 nominal. Sans ça, un onglet laissé ouvert une nuit afficherait un feed vide — ce qui est
 le comportement voulu en production, mais inutilisable pour une démo.
 
+## Parcours d'entrée
+
+L'accès se fait **sur demande**, puis au montant que la personne choisit :
+
+```
+Porte d'âge  →  Demander l'accès  →  (le créateur accepte)  →  Montant + moyen de paiement  →  Accès
+   /              /demander            /demandes                  /rejoindre
+```
+
+Valider à la main est le réflexe « ajouter en ami » du public visé, et c'est le
+moyen le plus simple d'écarter un compte douteux avant qu'il n'entre.
+
 ## Écrans
 
 | Route | Contenu |
 | --- | --- |
-| `/` | Porte d'âge, puis feed : rail de stories avec anneau de vie, drop du jour, grille |
-| `/rejoindre` | Prix libre : molette de montant, paliers, réalités du paiement adulte |
-| `/messages`, `/messages/[id]` | Fil de discussion, médias à lecture unique (8 s puis destruction) |
+| `/` | Porte d'âge, puis feed : rail de stories, drop du jour, grille, série en cours |
+| `/demander` | Demande d'accès — un pseudo suffit, aucun e-mail |
+| `/demandes` | Côté créateur : la file des demandes, Accepter / Refuser |
+| `/rejoindre` | Montant libre (4 pastilles + saisie) et moyen de paiement, sur un seul écran |
+| `/messages`, `/messages/[id]` | Liste avec carré d'état, médias à lecture unique (8 s puis destruction) |
 | `/profil` | Statut d'abonnement, versements créateur, signalement, mentions légales |
-| `/studio` | Composer : caméra réelle si autorisée, légende, visibilité, durée de vie |
+| `/studio` | Viseur : caméra réelle si autorisée, légende, visibilité, durée de vie |
 | `/studio/stats` | Revenus 14 j (abonnements / pourboires / à l'unité), indicateurs, drops en ligne |
 
 Le **viewer plein écran** s'ouvre depuis n'importe quelle vignette : barres de progression
@@ -141,9 +157,23 @@ src/
 
 ## Design
 
-Nuit chaude et braise, volontairement distinct du site TR Pompage.
-Jetons dans `app/globals.css` (`@theme`).
+Parti pris : **une app, pas une plaquette.** Le public arrive de Snapchat, il doit
+retrouver ses réflexes en trois secondes. Jetons dans `app/globals.css` (`@theme`).
 
-- Fond `#08070a` · texte `#f4efeb` · braise `#ff3d6e → #ff8a3d` · or `#e9c98d` · vert présence `#3ce08c`
-- Display **Instrument Serif** · interface **Inter Tight** · données **JetBrains Mono**
-- `prefers-reduced-motion` coupe toutes les animations décoratives.
+- Noir neutre `#0a0a0c`, surfaces `#141418` / `#1e1e24`, texte blanc pur
+- **Une seule** couleur d'accent, `#ff2f5e`, toujours à plat — aucun dégradé nulle part
+- Sémantique à part : `#00e28a` présence · `#3d9bff` message · `#ffc53d` argent
+- **Une seule** famille, **Figtree** 400→800. Le contraste vient du gras, pas d'un
+  empilement de polices
+- Boutons en pastille, rayons larges, cibles tactiles ≥ 48 px
+- Trois animations en tout, chacune signale quelque chose ; `prefers-reduced-motion`
+  les coupe
+
+Repères empruntés à ce que le public connaît déjà, parce qu'ils n'ont pas besoin
+d'être appris : anneau de story, carré d'état dans la liste de messages
+(plein = à ouvrir, vide = déjà vu), bouton de capture central, série 🔥.
+
+Ce qui a été retiré au passage, parce que ça se lisait « site vitrine » et pas
+« application » : la police à empattements, les micro-libellés en capitales
+espacées, les dégradés, les halos, le verre dépoli, et les chronomètres à la
+seconde — remplacés par « 23 h », « 45 min ».

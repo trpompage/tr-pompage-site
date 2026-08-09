@@ -7,10 +7,13 @@ const BASE = `http://127.0.0.1:${process.env.PORT ?? 3000}`
 const OUT = process.env.OUT ?? new URL('../captures', import.meta.url).pathname
 mkdirSync(OUT, { recursive: true })
 
+const base = { gatePassed: true, amountCents: 1000, payMethod: 'apple', unlocked: [], seen: [], reacted: [] }
 const STATE = {
-  visitor: { gatePassed: true, persona: 'visitor', amountCents: 1200, unlocked: [], seen: [], reacted: [] },
-  subscriber: { gatePassed: true, persona: 'subscriber', amountCents: 1200, unlocked: [], seen: [], reacted: [] },
-  creator: { gatePassed: true, persona: 'creator', amountCents: 1200, unlocked: [], seen: [], reacted: [] },
+  newcomer: { ...base, persona: 'visitor', access: 'none', pseudo: '' },
+  pending: { ...base, persona: 'visitor', access: 'pending', pseudo: 'thomas_69' },
+  approved: { ...base, persona: 'visitor', access: 'approved', pseudo: 'thomas_69' },
+  subscriber: { ...base, persona: 'subscriber', access: 'approved', pseudo: 'thomas_69' },
+  creator: { ...base, persona: 'creator', access: 'approved', pseudo: 'lune' },
 }
 
 const errors = []
@@ -26,11 +29,8 @@ const page = await ctx.newPage()
 page.on('console', (m) => m.type() === 'error' && errors.push(`[console] ${m.text()}`))
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`))
 
-async function seed(state) {
-  await page.addInitScript((s) => {
-    window.localStorage.setItem('ephemere.v1', JSON.stringify(s))
-  }, state)
-}
+const seed = (state) =>
+  page.addInitScript((s) => window.localStorage.setItem('ephemere.v2', JSON.stringify(s)), state)
 
 async function shot(name, { path = '/', wait = 900 } = {}) {
   await page.goto(BASE + path, { waitUntil: 'networkidle' })
@@ -39,7 +39,7 @@ async function shot(name, { path = '/', wait = 900 } = {}) {
   console.log('→', name)
 }
 
-// 1. Porte d'âge (état vierge)
+// 1. Porte d'âge, état vierge
 await page.goto(BASE, { waitUntil: 'networkidle' })
 await page.evaluate(() => window.localStorage.clear())
 await page.reload({ waitUntil: 'networkidle' })
@@ -47,47 +47,46 @@ await page.waitForTimeout(900)
 await page.screenshot({ path: `${OUT}/01-porte.png` })
 console.log('→ 01-porte')
 
-// 2. Feed visiteur (tout verrouillé)
-await seed(STATE.visitor)
-await shot('02-feed-visiteur')
+// 2-3. Nouveau venu : feed verrouillé puis demande d'accès
+await seed(STATE.newcomer)
+await shot('02-feed-nouveau')
+await shot('03-demander', { path: '/demander' })
 
-// 3. Paywall
-await shot('03-rejoindre', { path: '/rejoindre' })
+// 4. En attente de validation
+await seed(STATE.pending)
+await shot('04-en-attente')
 
-// 4. Feed abonné
-await ctx.clearCookies()
-await page.context().addInitScript((s) => window.localStorage.setItem('ephemere.v1', JSON.stringify(s)), STATE.subscriber)
-await shot('04-feed-abonne')
+// 5. Accepté -> paiement
+await seed(STATE.approved)
+await shot('05-accepte')
+await shot('06-payer', { path: '/rejoindre' })
 
-// 5. Story viewer
-await page.goto(BASE, { waitUntil: 'networkidle' })
-await page.waitForTimeout(700)
+// 7-9. Abonné
+await seed(STATE.subscriber)
+await shot('07-feed-abonne')
 await page.locator('[data-drop]').first().click()
 await page.waitForTimeout(1000)
-await page.screenshot({ path: `${OUT}/05-story.png` })
-console.log('→ 05-story')
+await page.screenshot({ path: `${OUT}/08-story.png` })
+console.log('→ 08-story')
+await shot('09-messages', { path: '/messages' })
+await shot('10-conversation', { path: '/messages/t_1' })
+await shot('11-profil', { path: '/profil' })
 
-// 6. Messages
-await shot('06-messages', { path: '/messages' })
-await shot('07-conversation', { path: '/messages/t_1' })
+// 12-15. Créateur
+await seed(STATE.creator)
+await shot('12-feed-createur')
+await shot('13-demandes', { path: '/demandes' })
+await shot('14-studio', { path: '/studio' })
+await shot('15-revenus', { path: '/studio/stats' })
 
-// 8. Profil abonné
-await shot('08-profil', { path: '/profil' })
-
-// 9–11. Créateur
-await page.context().addInitScript((s) => window.localStorage.setItem('ephemere.v1', JSON.stringify(s)), STATE.creator)
-await shot('09-studio-stats', { path: '/studio/stats' })
-await shot('10-studio-capture', { path: '/studio' })
-await shot('11-feed-createur')
-
-// 12. Desktop
+// 16. Desktop
 const wide = await browser.newContext({ viewport: { width: 1440, height: 950 }, deviceScaleFactor: 1.5, locale: 'fr-FR' })
 const wp = await wide.newPage()
-await wp.addInitScript((s) => window.localStorage.setItem('ephemere.v1', JSON.stringify(s)), STATE.subscriber)
+await wp.addInitScript((s) => window.localStorage.setItem('ephemere.v2', JSON.stringify(s)), STATE.subscriber)
 await wp.goto(BASE, { waitUntil: 'networkidle' })
 await wp.waitForTimeout(1200)
-await wp.screenshot({ path: `${OUT}/12-desktop.png` })
-console.log('→ 12-desktop')
+await wp.screenshot({ path: `${OUT}/16-desktop.png` })
+console.log('→ 16-desktop')
 
 await browser.close()
 

@@ -1,34 +1,22 @@
 import type { Metadata, Viewport } from 'next'
-import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from 'next/font/google'
+import { Figtree } from 'next/font/google'
 import './globals.css'
 import { StoreProvider } from '@/lib/store'
 import { PhoneShell } from '@/components/shell/PhoneShell'
 import { Gate } from '@/components/shell/Gate'
 
-const display = Instrument_Serif({
+// Une seule famille pour toute l'app. Le contraste vient du gras (400 -> 800),
+// pas d'un empilement de polices : moins a charger, moins a reconnaitre.
+const sans = Figtree({
   subsets: ['latin'],
-  weight: ['400'],
-  variable: '--ff-display',
-  display: 'swap',
-})
-
-const sans = Inter_Tight({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700', '800'],
   variable: '--ff-sans',
-  display: 'swap',
-})
-
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--ff-mono',
   display: 'swap',
 })
 
 export const metadata: Metadata = {
   title: 'ÉPHÉMÈRE — prototype',
-  description: 'Mini-app de diffusion privée : un drop par jour, effacé au bout de 24 h. Prototype, données fictives.',
+  description: 'Un drop par jour, effacé au bout de 24 h. Prototype, données fictives.',
   applicationName: 'ÉPHÉMÈRE',
   // Prototype : jamais indexable, jamais partageable en aperçu.
   robots: { index: false, follow: false, nocache: true },
@@ -37,7 +25,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#08070a',
+  themeColor: '#0a0a0c',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -47,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="fr" className={sans.variable}>
       <body className="antialiased">
         <StoreProvider>
           <PhoneShell>

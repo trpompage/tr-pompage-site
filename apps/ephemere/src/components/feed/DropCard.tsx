@@ -4,27 +4,22 @@ import { MediaTile } from '../media/MediaTile'
 import { Icon } from '../ui/Icon'
 import { Countdown } from '../ui/Countdown'
 import { useStore, type LiveDrop } from '@/lib/store'
-import { compact, euros } from '@/lib/format'
+import { euros, mmss } from '@/lib/format'
 
-/** Bandeau de statut d'acces, pose en haut a gauche de la vignette. */
+/** Etiquette d'acces. Un seul mot, pose en haut a gauche. */
 function AccessChip({ drop, visible }: { drop: LiveDrop; visible: boolean }) {
-  if (visible && drop.access === 'public') {
-    return (
-      <span className="label rounded-full bg-void/65 px-2 py-1 text-bone/70 backdrop-blur-md">Libre</span>
-    )
-  }
   if (visible) return null
+
   if (drop.access === 'ppv') {
     return (
-      <span className="label flex items-center gap-1 rounded-full bg-gold px-2 py-1 text-void">
-        <Icon name="bolt" size={10} />
-        {euros(drop.priceCents ?? 0)}
+      <span className="label flex items-center gap-1 rounded-full bg-sun px-2.5 py-1 font-bold text-ink">
+        {euros(drop.priceCents ?? 0, { decimals: false })}
       </span>
     )
   }
   return (
-    <span className="label flex items-center gap-1 rounded-full bg-void/70 px-2 py-1 text-bone/80 backdrop-blur-md">
-      <Icon name="lock" size={10} />
+    <span className="label flex items-center gap-1 rounded-full bg-ink/80 px-2.5 py-1 text-bone">
+      <Icon name="lock" size={11} />
       Abonnés
     </span>
   )
@@ -48,7 +43,7 @@ export function DropCard({
     <button
       onClick={onOpen}
       data-drop={drop.id}
-      className={`group relative block w-full overflow-hidden rounded-tile text-left transition-transform duration-300 active:scale-[0.985] ${
+      className={`relative block w-full overflow-hidden rounded-tile text-left transition-transform duration-150 active:scale-[0.98] ${
         hero ? 'aspect-[4/5]' : 'aspect-[3/4]'
       }`}
     >
@@ -58,48 +53,42 @@ export function DropCard({
         kind={drop.kind}
         durationSec={drop.durationSec}
         pieces={drop.pieces}
+        // Le format est repris en bas de carte : en haut a droite il passerait
+        // sous le compte a rebours.
+        showBadges={false}
         locked={!visible}
         lockBlur={hero ? 30 : 18}
         freshness={drop.freshness}
         className="absolute inset-0 h-full w-full"
       />
 
-      {/* Liseré de vie : s'efface a mesure que le drop vieillit */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[3px] origin-left"
-        style={{
-          transform: `scaleX(${drop.freshness})`,
-          background: 'linear-gradient(90deg,var(--color-ember),var(--color-ember-2))',
-          transition: 'transform 1s linear',
-        }}
-      />
-
-      <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5">
+      <div className="absolute left-3 top-3 flex items-center gap-1.5">
         <AccessChip drop={drop} visible={visible} />
         {!seen && visible && (
-          <span className="ember-bg size-1.5 rounded-full" title="Pas encore vu" />
+          <span className="hot-bg size-2.5 rounded-full ring-2 ring-ink/40" title="Pas encore vu" />
         )}
       </div>
 
-      <div className={`absolute inset-x-0 bottom-0 ${hero ? 'p-4' : 'p-2.5'}`}>
+      {/* Le temps restant est la seule donnee affichee : c'est la seule qui decide
+          si on ouvre maintenant ou jamais. */}
+      <span className="absolute right-3 top-3 rounded-full bg-ink/80 px-2.5 py-1">
+        <Countdown to={drop.expiresAt} />
+      </span>
+
+      <div className={`absolute inset-x-0 bottom-0 ${hero ? 'p-4' : 'p-3'}`}>
+        {(drop.kind === 'video' || drop.pieces) && (
+          <span className="label mb-1.5 flex items-center gap-1.5 text-bone/70">
+            <Icon name={drop.kind === 'video' ? 'play' : 'layers'} size={12} filled={drop.kind === 'video'} />
+            {drop.kind === 'video' ? mmss(drop.durationSec ?? 0) : `${drop.pieces} photos`}
+          </span>
+        )}
         <p
-          className={`font-medium leading-snug ${hero ? 'text-[0.9375rem]' : 'line-clamp-2 text-[0.75rem]'}`}
+          className={`font-semibold leading-snug ${
+            hero ? 'text-[1.0625rem]' : 'line-clamp-2 text-[0.8125rem]'
+          }`}
         >
           {drop.caption}
         </p>
-        <div className={`mt-2 flex items-center gap-2.5 ${hero ? '' : 'gap-2'}`}>
-          <Countdown to={drop.expiresAt} />
-          {hero && (
-            <>
-              <span className="text-bone/20">·</span>
-              <span className="label flex items-center gap-1 text-bone/50">
-                <Icon name="eye" size={11} />
-                {compact(drop.views)}
-              </span>
-            </>
-          )}
-        </div>
       </div>
     </button>
   )

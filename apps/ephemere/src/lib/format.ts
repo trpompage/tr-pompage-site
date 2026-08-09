@@ -39,7 +39,19 @@ export function compact(n: number): string {
   return new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 }).format(n)
 }
 
-/** Duree restante -> "06:42:11" (ou "42:11" sous l'heure). */
+/**
+ * Duree restante, format court : "23 h", "45 min", "12 s".
+ * C'est la lecture par defaut — un chronometre au dixieme de seconde n'apporte
+ * rien tant qu'il reste des heures, et transforme l'ecran en tableau de bord.
+ */
+export function short(ms: number): string {
+  if (ms <= 0) return 'fini'
+  if (ms >= HOUR) return `${Math.floor(ms / HOUR)} h`
+  if (ms >= MINUTE) return `${Math.floor(ms / MINUTE)} min`
+  return `${Math.max(1, Math.floor(ms / 1000))} s`
+}
+
+/** Duree restante -> "06:42:11" (ou "42:11" sous l'heure). Reserve a la derniere heure. */
 export function clock(ms: number): string {
   if (ms <= 0) return '00:00'
   const total = Math.floor(ms / 1000)

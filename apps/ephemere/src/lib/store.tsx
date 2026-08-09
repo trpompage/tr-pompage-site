@@ -10,9 +10,9 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { CREATOR, DROPS, MIN_CENTS, THREADS } from './mock'
+import { CREATOR, DROPS, MIN_CENTS, REQUESTS, STREAK_DAYS, THREADS } from './mock'
 import { HOUR, MINUTE, clamp } from './format'
-import type { Drop, MediaKind, Message, Persona, Thread } from './types'
+import type { AccessRequest, AccessState, Drop, MediaKind, Message, Persona, Thread } from './types'
 
 /**
  * Etat client du prototype.
@@ -43,18 +43,26 @@ export interface LiveThread extends Omit<Thread, 'messages'> {
 interface Persisted {
   gatePassed: boolean
   persona: Persona
+  /** Ou en est la demande d'acces de l'utilisateur courant. */
+  access: AccessState
+  pseudo: string
   amountCents: number
+  /** Moyen de paiement retenu au dernier passage en caisse. */
+  payMethod: string
   unlocked: string[]
   seen: string[]
   reacted: string[]
 }
 
-const STORAGE_KEY = 'ephemere.v1'
+const STORAGE_KEY = 'ephemere.v2'
 
 const DEFAULTS: Persisted = {
   gatePassed: false,
   persona: 'visitor',
-  amountCents: 1200,
+  access: 'none',
+  pseudo: '',
+  amountCents: 1000,
+  payMethod: 'apple',
   unlocked: [],
   seen: [],
   reacted: [],
@@ -66,14 +74,22 @@ interface StoreValue extends Persisted {
   creator: typeof CREATOR
   drops: LiveDrop[]
   threads: LiveThread[]
+  requests: AccessRequest[]
+  /** Jours consecutifs avec au moins un drop ouvert. */
+  streak: number
   /** Vrai des que l'horloge de demo a ete avancee manuellement. */
   timeShifted: boolean
 
   passGate: () => void
   setPersona: (p: Persona) => void
+  /** Demo : se placer directement a une etape du parcours d'entree. */
+  jumpTo: (persona: Persona, access: AccessState) => void
+  requestAccess: (pseudo: string, note: string) => void
+  answerRequest: (id: string, approve: boolean) => void
   subscribe: (cents: number) => void
   unsubscribe: () => void
   setAmount: (cents: number) => void
+  setPayMethod: (id: string) => void
   unlock: (dropId: string) => void
   markSeen: (dropId: string) => void
   toggleReaction: (dropId: string) => void
@@ -106,6 +122,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<Persisted>(DEFAULTS)
   const [extraDrops, setExtraDrops] = useState<Drop[]>([])
   const [threadState, setThreadState] = useState<Thread[]>(THREADS)
+  const [requests, setRequests] = useState<AccessRequest[]>(REQUESTS)
   const [offset, setOffset] = useState(0)
   const [now, setNow] = useState(0)
   const anchor = useRef(0)
@@ -191,14 +208,38 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       creator: CREATOR,
       drops,
       threads,
+      requests,
+      streak: STREAK_DAYS,
       timeShifted: offset > 0,
       canView,
 
       passGate: () => patch({ gatePassed: true }),
       setPersona: (persona) => patch({ persona }),
+
+      jumpTo: (persona, access) =>
+        patch({ persona, access, pseudo: state.pseudo || 'thomas_69' }),
+
+      requestAccess: (pseudo, note) => {
+        patch({ access: 'pending', pseudo })
+        // La demande atterrit dans la boite du createur : basculer de role
+        // pendant la demo permet de la voir arriver et d'y repondre.
+        setRequests((list) => [
+          { id: 'r_me', pseudo, note: note || undefined, ageMinutes: 0, from: 'lien', status: 'pending', mine: true },
+          ...list.filter((r) => !r.mine),
+        ])
+      },
+
+      answerRequest: (id, approve) => {
+        const status = approve ? 'approved' : 'declined'
+        setRequests((list) => list.map((r) => (r.id === id ? { ...r, status } : r)))
+        const target = requests.find((r) => r.id === id)
+        if (target?.mine) patch({ access: approve ? 'approved' : 'declined' })
+      },
+
       subscribe: (cents) => patch({ persona: 'subscriber', amountCents: Math.max(MIN_CENTS, cents) }),
       unsubscribe: () => patch({ persona: 'visitor' }),
       setAmount: (cents) => patch({ amountCents: Math.max(MIN_CENTS, cents) }),
+      setPayMethod: (payMethod) => patch({ payMethod }),
       unlock: (dropId) =>
         setState((s) => (s.unlocked.includes(dropId) ? s : { ...s, unlocked: [...s.unlocked, dropId] })),
       markSeen: (dropId) => setState((s) => (s.seen.includes(dropId) ? s : { ...s, seen: [...s.seen, dropId] })),
@@ -265,12 +306,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setState(DEFAULTS)
         setExtraDrops([])
         setThreadState(THREADS)
+        setRequests(REQUESTS)
         setOffset(0)
         anchor.current = Date.now()
         setNow(anchor.current)
       },
     }),
-    [state, ready, clockNow, drops, threads, offset, canView, patch],
+    [state, ready, clockNow, drops, threads, requests, offset, canView, patch],
   )
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>

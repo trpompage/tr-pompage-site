@@ -10,6 +10,8 @@ import { Gate } from '@/components/shell/Gate'
 import { Conversation } from '@/components/messages/Conversation'
 
 import FeedPage from '@/app/page'
+import RequestPage from '@/app/demander/page'
+import RequestsInbox from '@/app/demandes/page'
 import JoinPage from '@/app/rejoindre/page'
 import MessagesPage from '@/app/messages/page'
 import ProfilePage from '@/app/profil/page'
@@ -24,6 +26,8 @@ import NotFound from '@/app/not-found'
 
 const ROUTES: Record<string, React.ComponentType> = {
   '/': FeedPage,
+  '/demander': RequestPage,
+  '/demandes': RequestsInbox,
   '/rejoindre': JoinPage,
   '/messages': MessagesPage,
   '/profil': ProfilePage,

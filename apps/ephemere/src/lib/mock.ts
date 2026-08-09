@@ -1,4 +1,4 @@
-import type { Creator, Drop, RevenuePoint, Thread } from './types'
+import type { AccessRequest, Creator, Drop, PayMethod, RevenuePoint, Thread } from './types'
 
 /**
  * Jeu de demonstration. Aucune donnee reelle, aucun media binaire.
@@ -206,13 +206,57 @@ export const REVENUE: RevenuePoint[] = [
   { label: 'D', subsCents: 30600, tipsCents: 7900, ppvCents: 16200 },
 ]
 
-/** Paliers proposes sur la molette de prix libre, en centimes. */
-export const SUGGESTED_TIERS = [
-  { cents: 500, label: 'Soutien', note: 'Accès complet aux drops' },
-  { cents: 1200, label: 'Habitué', note: '+ messages privés illimités' },
-  { cents: 2500, label: 'Carré VIP', note: '+ demandes personnalisées' },
-  { cents: 5000, label: 'Mécène', note: '+ appels privés mensuels' },
-]
+/**
+ * Montants proposes, en centimes.
+ * Quatre pastilles au lieu d'un curseur : un seul geste, aucun reglage fin.
+ * Le prix reste libre — « Autre montant » ouvre la saisie.
+ */
+export const AMOUNTS = [500, 1000, 2000, 5000]
 
 export const MIN_CENTS = 300
-export const MAX_CENTS = 15000
+export const MAX_CENTS = 20000
+
+/**
+ * Moyens de paiement.
+ * Ni Stripe ni PayPal n'acceptent ce secteur : la carte passe par un processeur
+ * specialise, et les options prepayees / crypto comptent beaucoup ici parce
+ * qu'elles n'apparaissent pas sur un releve bancaire.
+ */
+export const PAY_METHODS: PayMethod[] = [
+  { id: 'apple', label: 'Apple Pay', note: 'Le plus rapide — Face ID', icon: 'apple', instant: true },
+  { id: 'card', label: 'Carte bancaire', note: 'Libellé discret sur le relevé', icon: 'card', instant: true },
+  { id: 'prepaid', label: 'Carte prépayée', note: 'Aucune trace bancaire', icon: 'ticket', instant: true },
+  { id: 'crypto', label: 'Crypto', note: 'Anonyme — accès sous ~10 min', icon: 'coin', instant: false },
+]
+
+/** Demandes d'acces en attente cote createur. */
+export const REQUESTS: AccessRequest[] = [
+  {
+    id: 'r_1',
+    pseudo: 'sam_r',
+    note: 'Je viens de ton Snap, tu avais mis le lien en story.',
+    ageMinutes: 18,
+    from: 'snapchat',
+    status: 'pending',
+  },
+  {
+    id: 'r_2',
+    pseudo: 'k.mendes',
+    note: 'Salut, c’est bien 5 € minimum ?',
+    ageMinutes: 95,
+    from: 'snapchat',
+    status: 'pending',
+  },
+  { id: 'r_3', pseudo: 'nuit_blanche', ageMinutes: 240, from: 'lien', status: 'pending' },
+  {
+    id: 'r_4',
+    pseudo: 'ju_martin',
+    note: 'Une amie m’a parlé de toi.',
+    ageMinutes: 610,
+    from: 'bouche-à-oreille',
+    status: 'pending',
+  },
+]
+
+/** Serie en cours de l'abonne : jours consecutifs avec au moins un drop ouvert. */
+export const STREAK_DAYS = 12

@@ -138,7 +138,7 @@ export function StoryViewer({
       role="dialog"
       aria-modal="true"
       aria-label={`Drop : ${drop.caption}`}
-      className="absolute inset-0 z-40 overflow-hidden bg-void"
+      className="absolute inset-0 z-40 overflow-hidden bg-ink"
     >
       <div
         className="relative h-full origin-top"
@@ -183,7 +183,7 @@ export function StoryViewer({
 
         {/* Entete */}
         <div
-          className="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-void/85 to-transparent px-3.5 pb-10 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] transition-opacity duration-200"
+          className="absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-ink/85 to-transparent px-3.5 pb-10 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] transition-opacity duration-200"
           style={{ opacity: held ? 0 : 1 }}
         >
           <div className="flex gap-1" aria-hidden>
@@ -209,7 +209,7 @@ export function StoryViewer({
               <p className="label mt-0.5 flex items-center gap-2 text-bone/55">
                 {ago(store.now - drop.publishedAt)}
                 <span className="text-bone/25">·</span>
-                <Countdown to={drop.expiresAt} withIcon={false} />
+                <Countdown to={drop.expiresAt} />
               </p>
             </div>
             <button
@@ -243,7 +243,7 @@ export function StoryViewer({
               </p>
 
               {tipOpen && (
-                <div className="anim-pop mt-3 rounded-2xl border border-white/10 bg-surface/90 p-3 backdrop-blur-xl">
+                <div className="anim-pop mt-3 rounded-2xl border border-white/10 bg-ink-2/90 p-3 backdrop-blur-xl">
                   <p className="label text-faint">Pourboire</p>
                   <div className="mt-2 flex gap-1.5">
                     {TIP_PRESETS.map((cents) => (
@@ -263,7 +263,7 @@ export function StoryViewer({
               )}
 
               <div className="mt-3 flex items-center gap-2">
-                <div className="hairline flex flex-1 items-center gap-2 rounded-full bg-void/50 pl-4 pr-1.5 backdrop-blur-md">
+                <div className="hairline flex flex-1 items-center gap-2 rounded-full bg-ink/50 pl-4 pr-1.5 backdrop-blur-md">
                   <input
                     value={reply}
                     onChange={(e) => setReply(e.target.value)}
@@ -286,7 +286,7 @@ export function StoryViewer({
                       setReply('')
                       setFlash('Message envoyé')
                     }}
-                    className="ember-bg grid size-8 place-items-center rounded-full text-white disabled:opacity-30"
+                    className="hot-bg grid size-8 place-items-center rounded-full text-white disabled:opacity-30"
                   >
                     <Icon name="send" size={14} />
                   </button>
@@ -297,7 +297,7 @@ export function StoryViewer({
                   aria-pressed={reacted}
                   aria-label="Réagir"
                   className={`hairline grid size-11 place-items-center rounded-full backdrop-blur-md transition-colors ${
-                    reacted ? 'bg-ember/20 text-ember' : 'bg-void/50 text-bone/80'
+                    reacted ? 'bg-hot/20 text-hot' : 'bg-ink/50 text-bone/80'
                   }`}
                 >
                   <Icon name="heart" size={18} filled={reacted} />
@@ -306,7 +306,7 @@ export function StoryViewer({
                 <button
                   onClick={() => setTipOpen((v) => !v)}
                   aria-label="Envoyer un pourboire"
-                  className="hairline grid size-11 place-items-center rounded-full bg-void/50 text-gold backdrop-blur-md"
+                  className="hairline grid size-11 place-items-center rounded-full bg-ink/50 text-sun backdrop-blur-md"
                 >
                   <Icon name="gift" size={18} />
                 </button>
@@ -319,7 +319,7 @@ export function StoryViewer({
 
         {flash && (
           <div className="anim-pop pointer-events-none absolute inset-x-0 top-1/2 z-20 grid place-items-center">
-            <span className="label rounded-full bg-void/85 px-4 py-2.5 text-bone backdrop-blur-md">
+            <span className="label rounded-full bg-ink/85 px-4 py-2.5 text-bone backdrop-blur-md">
               {flash}
             </span>
           </div>
@@ -341,8 +341,8 @@ function LockPanel({ drop }: { drop: LiveDrop }) {
   const ppv = drop.access === 'ppv'
 
   return (
-    <div className="anim-rise rounded-3xl border border-white/10 bg-surface/85 p-5 backdrop-blur-xl">
-      <p className="label flex items-center gap-1.5 text-gold">
+    <div className="anim-rise rounded-3xl border border-white/10 bg-ink-2/85 p-5 backdrop-blur-xl">
+      <p className="label flex items-center gap-1.5 text-sun">
         <Icon name="lock" size={12} />
         {ppv ? 'Déblocage à l’unité' : 'Réservé aux abonnés'}
       </p>

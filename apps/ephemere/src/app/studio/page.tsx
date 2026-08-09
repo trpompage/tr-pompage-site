@@ -108,7 +108,7 @@ export default function StudioPage() {
 
   if (step === 'capture') {
     return (
-      <div className="relative flex h-full min-h-0 flex-col bg-void-2">
+      <div className="relative flex h-full min-h-0 flex-col bg-ink-2">
         <PageHeader title="Nouveau drop" subtitle="Il vivra 24 h par défaut" />
 
         <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -126,7 +126,7 @@ export default function StudioPage() {
               <MediaTile seed="studio-viseur" className="absolute inset-0 h-full w-full" />
               <div className="absolute inset-0 grid place-items-center px-8 text-center">
                 <div>
-                  <div className="mx-auto grid size-14 place-items-center rounded-full border border-white/20 bg-void/50 backdrop-blur-md">
+                  <div className="mx-auto grid size-14 place-items-center rounded-full border border-white/20 bg-ink/50 backdrop-blur-md">
                     <Icon name="camera" size={22} />
                   </div>
                   {camState === 'idle' && (
@@ -170,7 +170,7 @@ export default function StudioPage() {
               aria-label="Capturer"
               className="grid size-[74px] place-items-center rounded-full border-[3px] border-white/80 transition-transform duration-150 active:scale-90"
             >
-              <span className="ember-bg size-[58px] rounded-full" />
+              <span className="hot-bg size-[58px] rounded-full" />
             </button>
             <span className="label w-16 text-faint">Vidéo</span>
           </div>
@@ -228,7 +228,7 @@ export default function StudioPage() {
               >
                 <span
                   className={`grid size-5 shrink-0 place-items-center rounded-full border ${
-                    access === opt.id ? 'ember-bg border-transparent text-white' : 'border-white/25'
+                    access === opt.id ? 'hot-bg border-transparent text-white' : 'border-white/25'
                   }`}
                 >
                   {access === opt.id && <Icon name="check" size={12} />}
@@ -251,7 +251,7 @@ export default function StudioPage() {
                   onClick={() => setPriceCents(cents)}
                   aria-pressed={priceCents === cents}
                   className={`label flex-1 rounded-xl py-2.5 transition-colors ${
-                    priceCents === cents ? 'bg-gold text-void' : 'hairline text-muted hover:bg-white/[0.06]'
+                    priceCents === cents ? 'bg-sun text-ink' : 'hairline text-muted hover:bg-white/[0.06]'
                   }`}
                 >
                   {euros(cents, { decimals: false })}
@@ -269,7 +269,7 @@ export default function StudioPage() {
                 onClick={() => setLifespan(hours)}
                 aria-pressed={lifespan === hours}
                 className={`label flex-1 rounded-xl py-2.5 transition-colors ${
-                  lifespan === hours ? 'ember-bg text-white' : 'hairline text-muted hover:bg-white/[0.06]'
+                  lifespan === hours ? 'hot-bg text-white' : 'hairline text-muted hover:bg-white/[0.06]'
                 }`}
               >
                 {hours} h
@@ -312,7 +312,7 @@ function CreatorOnly() {
         <div className="mx-auto grid size-14 place-items-center rounded-full border border-white/10 text-faint">
           <Icon name="camera" size={22} />
         </div>
-        <p className="mt-6 font-display text-[1.75rem] leading-tight">Espace créateur</p>
+        <p className="mt-6 title text-[1.75rem] leading-tight">Espace créateur</p>
         <p className="mt-3 text-[0.875rem] leading-relaxed text-muted">
           Cette zone est réservée au compte qui publie.
         </p>
