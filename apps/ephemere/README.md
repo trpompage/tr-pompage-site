@@ -17,8 +17,30 @@ npm install
 npm run dev          # http://localhost:3000
 npm run build        # build de production
 npm run typecheck    # tsc --noEmit
-node scripts/captures.mjs   # captures d'écran (serveur démarré sur :3211)
+
+# captures d'écran (démarrer d'abord `npx next start -p 3210`)
+PORT=3210 node scripts/captures.mjs
 ```
+
+## Version autonome (une seule page HTML)
+
+```bash
+npm run standalone           # -> standalone/dist/ephemere.html
+npm run standalone:verify    # parcours automatisé + relevé des erreurs console
+```
+
+Produit **un fichier unique d'environ 1,1 Mo**, sans aucune requête sortante : CSS
+Tailwind, polices en data-URI et bundle React sont incorporés. Il s'ouvre par double-clic,
+se met en pièce jointe, s'héberge n'importe où — et fonctionne hors ligne.
+
+Ce sont **exactement les mêmes écrans** que l'app Next : seul le routage change.
+`standalone/router.tsx` réimplémente `next/link` et `next/navigation` (adressage par
+fragment, `#/messages/t_1`) et esbuild les substitue par alias — aucune page n'est
+dupliquée ni modifiée pour cette cible.
+
+Utile pour faire valider la maquette sans rien déployer. Ce n'est pas le format de
+production : le vrai service a besoin d'un serveur (vérification d'âge, paiement,
+purge réelle des médias).
 
 ## Régie de démonstration
 

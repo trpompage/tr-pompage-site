@@ -8,21 +8,21 @@ import { Gate } from '@/components/shell/Gate'
 const display = Instrument_Serif({
   subsets: ['latin'],
   weight: ['400'],
-  variable: '--font-display',
+  variable: '--ff-display',
   display: 'swap',
 })
 
 const sans = Inter_Tight({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
+  variable: '--ff-sans',
   display: 'swap',
 })
 
 const mono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '700'],
-  variable: '--font-mono',
+  variable: '--ff-mono',
   display: 'swap',
 })
 

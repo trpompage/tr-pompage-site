@@ -20,9 +20,12 @@
   --color-gold: #e9c98d;
   --color-live: #3ce08c;
 
-  --font-display: var(--font-display), Georgia, 'Times New Roman', serif;
-  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, 'SF Mono', monospace;
+  /* Les familles reelles arrivent par --ff-* : next/font les pose dans le layout,
+     le build autonome dans son propre bloc :root. Ne pas nommer ces variables
+     --font-* : @theme redefinit deja --font-display et la reference serait cyclique. */
+  --font-display: var(--ff-display), Georgia, 'Times New Roman', serif;
+  --font-sans: var(--ff-sans), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, 'SF Mono', monospace;
 
   --radius-tile: 1.375rem;
 

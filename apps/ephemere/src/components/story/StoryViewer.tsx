@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MediaTile, Avatar } from '../media/MediaTile'
 import { Icon } from '../ui/Icon'
-import { Button } from '../ui/Button'
+import { Button, ButtonLink } from '../ui/Button'
 import { Countdown } from '../ui/Countdown'
 import { useStore, type LiveDrop } from '@/lib/store'
 import { ago, clamp, compact, euros } from '@/lib/format'
@@ -359,13 +359,9 @@ function LockPanel({ drop }: { drop: LiveDrop }) {
             Débloquer pour {euros(drop.priceCents ?? 0)}
           </Button>
         ) : (
-          <a
-            href="/rejoindre"
-            className="ember-bg ember-glow flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-[0.9375rem] font-semibold text-white"
-          >
+          <ButtonLink href="/rejoindre" size="lg" full iconRight="arrow">
             Choisir mon montant
-            <Icon name="arrow" size={17} />
-          </a>
+          </ButtonLink>
         )}
       </div>
     </div>
